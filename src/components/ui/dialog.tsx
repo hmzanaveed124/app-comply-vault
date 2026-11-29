@@ -93,6 +93,7 @@ function DialogContent({
   className,
   children,
   showCloseButton = true,
+  width = 512,
   onEscapeKeyDown,
   onPointerDownOutside,
   onInteractOutside,
@@ -102,6 +103,7 @@ function DialogContent({
   ...props
 }: React.ComponentProps<typeof Primitive.Content> & {
   showCloseButton?: boolean;
+  width?: React.ComponentProps<typeof Modal>["width"];
 }) {
   const context = useDialog();
   return (
@@ -123,7 +125,7 @@ function DialogContent({
       title={<span className="sr-only">{findTitle(children) ?? "Dialog"}</span>}
       closable={showCloseButton}
       centered
-      width={512}
+      width={width}
       destroyOnHidden={!forceMount}
       forceRender={!!forceMount}
       aria-labelledby={context.titleId}
