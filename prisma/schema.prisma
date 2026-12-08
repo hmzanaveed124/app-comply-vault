@@ -427,6 +427,9 @@ enum AuditAction {
   SUPERVISORY_OUTCOME_ASSIGNED
   SUPERVISORY_SAMPLE_SELECTED
   FINDING_VIEWED
+  PLAYBOOK_CONTEXT_UPDATED
+  PLAYBOOK_SCHEDULE_UPDATED
+  PLAYBOOK_VERSION_APPROVED
 }
 
 /// CV-TR-01/02 — append-only ledger entry for immutable audit-pack bytes.
@@ -590,6 +593,8 @@ model Flag {
   reviewDueAt      DateTime?
   materiality      FindingMateriality?
   policyMappingCode String?
+  /// FirmProfileVersion id used when this observation was created (historical reference).
+  playbookVersionId String?
   createdAt     DateTime    @default(now())
   updatedAt     DateTime    @updatedAt
 
@@ -936,6 +941,20 @@ enum SuppressionAction {
   DEACTIVATED
 }
 
+enum FirmContextStatus {
+  UNKNOWN
+  DRAFT
+  VERIFIED
+  STALE
+  UNAVAILABLE
+}
+
+enum ReviewPlaybookCadence {
+  DAILY
+  WEEKDAYS
+  WEEKLY
+}
+
 model FirmProfile {
   id               String            @id @default(cuid())
   workspaceId      String            @unique
@@ -947,9 +966,22 @@ model FirmProfile {
   advDocumentUrl   String?
   advDocumentKey   String?
   riskFlags        String[]
+  /// Firm context used to interpret interactions (not automatic compliance).
+  businessActivities       String?           @db.Text
+  registrationJurisdiction String?
+  adviserRoles             String?           @db.Text
+  compensationArrangements String?           @db.Text
+  clientTypes              String?           @db.Text
+  interactionTypes         String?           @db.Text
+  contextStatus            FirmContextStatus @default(UNKNOWN)
+  contextVerifiedAt        DateTime?
+  contextVerifiedByUserId  String?
+  contextNotes             String?           @db.Text
   setupCompletedAt DateTime?
   approvedAt       DateTime?
   approvedByUserId String?
+  /// Monotonic published playbook version counter (0 until first approval).
+  publishedVersionNumber Int @default(0)
   createdAt        DateTime          @default(now())
   updatedAt        DateTime          @updatedAt
   deletedAt        DateTime?
@@ -958,6 +990,28 @@ model FirmProfile {
   disclosureCategories DisclosureCategory[]
   suppressionLogs      SuppressionLogEntry[]
   versions             FirmProfileVersion[]
+  reviewSchedule       ReviewPlaybookSchedule?
+
+  @@index([workspaceId])
+}
+
+/// Persisted review cadence preferences. Does not itself execute batches —
+/// ordinary review runs through Daily review / meeting processing jobs.
+model ReviewPlaybookSchedule {
+  id                 String                @id @default(cuid())
+  firmProfileId      String                @unique
+  workspaceId        String                @unique
+  cadence            ReviewPlaybookCadence @default(DAILY)
+  timezone           String                @default("America/New_York")
+  reviewerUserIds    String[]              @default([])
+  notes              String?               @db.Text
+  /// Preference only — no dedicated playbook cron is wired yet.
+  preferScheduledReview Boolean            @default(true)
+  createdAt          DateTime              @default(now())
+  updatedAt          DateTime              @updatedAt
+  deletedAt          DateTime?
+
+  firmProfile FirmProfile @relation(fields: [firmProfileId], references: [id], onDelete: Cascade)
 
   @@index([workspaceId])
 }
@@ -1006,6 +1060,10 @@ model FirmProfileVersion {
   firmProfileId    String
   workspaceId      String
   versionType      FirmProfileVersionType
+  /// Published sequence number for APPROVED versions; null for INITIAL_SETUP.
+  versionNumber    Int?
+  changeRationale  String?                @db.Text
+  supersededAt     DateTime?
   approvedByUserId String?
   approvedAt       DateTime               @default(now())
   snapshot         Json
@@ -1014,6 +1072,7 @@ model FirmProfileVersion {
 
   @@index([firmProfileId, approvedAt])
   @@index([workspaceId])
+  @@unique([firmProfileId, versionNumber])
 }
 
 // ============================================

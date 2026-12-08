@@ -9,6 +9,16 @@ export async function persistDisclosureObservations(args: {
   meetingId: string;
   flags: MissingDisclosureFlag[];
 }): Promise<void> {
+  const latestPlaybook = await db.firmProfileVersion.findFirst({
+    where: {
+      workspaceId: args.workspaceId,
+      versionType: "APPROVED",
+      supersededAt: null,
+    },
+    orderBy: { approvedAt: "desc" },
+    select: { id: true },
+  });
+
   for (const flag of args.flags) {
     const rec = flag.evidence.recommendation;
     const fingerprint = createHash("sha256")
@@ -51,6 +61,7 @@ export async function persistDisclosureObservations(args: {
         status: "OPEN",
         evidence: flag.evidence as unknown as Prisma.InputJsonValue,
         createdByType: "SYSTEM",
+        playbookVersionId: latestPlaybook?.id ?? null,
       },
     });
   }

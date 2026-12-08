@@ -51,6 +51,7 @@ function buildDefaultCategories(): DisclosureCategoryDto[] {
     advItemRef: def.advItemRef,
     advPage: null,
     description: def.description,
+    checkConfigured: false,
   }));
 }
 

@@ -16,9 +16,9 @@ type DisclosureGridProps = {
 };
 
 const SECTION_LABELS: Record<string, string> = {
-  core: "Core Disclosures",
-  regulatory: "Regulatory Requirements",
-  operational: "Operational & Conduct",
+  core: "Core review checks",
+  regulatory: "Conflicts & compensation focus",
+  operational: "Operational & conduct",
 };
 
 export function DisclosureGrid({
@@ -35,15 +35,15 @@ export function DisclosureGrid({
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-center gap-2 rounded-md bg-semantic-danger px-3 py-2 text-white">
-        <Lock className="h-4 w-4 shrink-0" aria-hidden />
-        <span className="text-[12px] font-medium">
-          Contextual review — assess applicability and supporting evidence
+      <div className="flex flex-wrap items-center gap-2 rounded-md border border-surface-border bg-surface-muted/50 px-3 py-2 text-text-secondary">
+        <Lock className="h-4 w-4 shrink-0 text-text-muted" aria-hidden />
+        <span className="text-[12px] font-medium text-text-primary">
+          Assess applicability and supporting evidence for each check
         </span>
         {neverSuppressNames.map((name) => (
           <span
             key={name}
-            className="rounded-full bg-surface-card/20 px-2 py-0.5 text-[10px] font-medium"
+            className="rounded-full bg-surface-card px-2 py-0.5 text-[10px] font-medium text-text-secondary"
           >
             {name}
           </span>
@@ -71,6 +71,7 @@ export function DisclosureGrid({
                     advItemRef: def.advItemRef,
                     advPage: null,
                     description: def.description,
+                    checkConfigured: false,
                   } satisfies DisclosureCategoryDto);
                 return (
                   <DisclosureCard

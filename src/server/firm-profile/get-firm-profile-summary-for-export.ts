@@ -3,7 +3,7 @@ import type { FirmProfileExportSectionDto } from "~/lib/firm-profile-types";
 import { db } from "~/server/db";
 
 const EXPORT_STATEMENT =
-  "Legacy category exceptions are listed for historical context only. They do not suppress new transcript observations or establish adequate disclosure. Applicable contextual controls and their approval versions are preserved with new observations.";
+  "Review Playbook version references and legacy category exceptions are listed for historical context. Legacy suppressions do not suppress new transcript observations or establish adequate disclosure. Applicable review checks and their approval versions are preserved with new observations. This export is not an SEC-approved pack.";
 
 export async function getFirmProfileSummaryForExport(
   workspaceId: string,
@@ -53,7 +53,10 @@ export async function getFirmProfileSummaryForExport(
     warning = "Firm disclosure profile has not been formally approved.";
     versionReference = initialSetup?.id ?? null;
   } else if (lastApproved) {
-    versionReference = lastApproved.id;
+    versionReference =
+      lastApproved.versionNumber != null
+        ? `v${lastApproved.versionNumber} (${lastApproved.id})`
+        : lastApproved.id;
     versionApprovedAt = lastApproved.approvedAt.toISOString();
     if (profile.approvedByUserId) {
       const user = await db.user.findUnique({

@@ -427,6 +427,9 @@ enum AuditAction {
   SUPERVISORY_OUTCOME_ASSIGNED
   SUPERVISORY_SAMPLE_SELECTED
   FINDING_VIEWED
+  PLAYBOOK_CONTEXT_UPDATED
+  PLAYBOOK_SCHEDULE_UPDATED
+  PLAYBOOK_VERSION_APPROVED
 }
 
 /// CV-TR-01/02 — append-only ledger entry for immutable audit-pack bytes.
@@ -590,6 +593,8 @@ model Flag {
   reviewDueAt       DateTime?
   materiality       FindingMateriality?
   policyMappingCode String?
+  /// FirmProfileVersion id used when this observation was created (historical reference).
+  playbookVersionId String?
   createdAt         DateTime            @default(now())
   updatedAt         DateTime            @updatedAt
 
@@ -896,6 +901,7 @@ model IntegrationSyncLog {
   provider            IntegrationProvider
   action              String // note, upload, envelope, etc.
   status              String // pending, success, failed
+  externalId          String? // Provider acknowledgement; never synthesized from a queue id
   attempts            Int                 @default(0)
   errorMessage        String?             @db.Text
   createdAt           DateTime            @default(now())
@@ -935,28 +941,77 @@ enum SuppressionAction {
   DEACTIVATED
 }
 
-model FirmProfile {
-  id               String            @id @default(cuid())
-  workspaceId      String            @unique
-  status           FirmProfileStatus @default(DRAFT)
-  crdNumber        String?
-  ccoName          String?
-  advFilingDate    DateTime?
-  aumUsd           Decimal?
-  advDocumentUrl   String?
-  advDocumentKey   String?
-  riskFlags        String[]
-  setupCompletedAt DateTime?
-  approvedAt       DateTime?
-  approvedByUserId String?
-  createdAt        DateTime          @default(now())
-  updatedAt        DateTime          @updatedAt
-  deletedAt        DateTime?
+enum FirmContextStatus {
+  UNKNOWN
+  DRAFT
+  VERIFIED
+  STALE
+  UNAVAILABLE
+}
 
-  workspace            Workspace             @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+enum ReviewPlaybookCadence {
+  DAILY
+  WEEKDAYS
+  WEEKLY
+}
+
+model FirmProfile {
+  id                       String            @id @default(cuid())
+  workspaceId              String            @unique
+  status                   FirmProfileStatus @default(DRAFT)
+  crdNumber                String?
+  ccoName                  String?
+  advFilingDate            DateTime?
+  aumUsd                   Decimal?
+  advDocumentUrl           String?
+  advDocumentKey           String?
+  riskFlags                String[]
+  /// Firm context used to interpret interactions (not automatic compliance).
+  businessActivities       String?           @db.Text
+  registrationJurisdiction String?
+  adviserRoles             String?           @db.Text
+  compensationArrangements String?           @db.Text
+  clientTypes              String?           @db.Text
+  interactionTypes         String?           @db.Text
+  contextStatus            FirmContextStatus @default(UNKNOWN)
+  contextVerifiedAt        DateTime?
+  contextVerifiedByUserId  String?
+  contextNotes             String?           @db.Text
+  setupCompletedAt         DateTime?
+  approvedAt               DateTime?
+  approvedByUserId         String?
+  /// Monotonic published playbook version counter (0 until first approval).
+  publishedVersionNumber   Int               @default(0)
+  createdAt                DateTime          @default(now())
+  updatedAt                DateTime          @updatedAt
+  deletedAt                DateTime?
+
+  workspace            Workspace               @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
   disclosureCategories DisclosureCategory[]
   suppressionLogs      SuppressionLogEntry[]
   versions             FirmProfileVersion[]
+  reviewSchedule       ReviewPlaybookSchedule?
+
+  @@index([workspaceId])
+}
+
+/// Persisted review cadence preferences. Does not itself execute batches —
+/// ordinary review runs through Daily review / meeting processing jobs.
+model ReviewPlaybookSchedule {
+  id                    String                @id @default(cuid())
+  firmProfileId         String                @unique
+  workspaceId           String                @unique
+  cadence               ReviewPlaybookCadence @default(DAILY)
+  timezone              String                @default("America/New_York")
+  reviewerUserIds       String[]              @default([])
+  notes                 String?               @db.Text
+  /// Preference only — no dedicated playbook cron is wired yet.
+  preferScheduledReview Boolean               @default(true)
+  createdAt             DateTime              @default(now())
+  updatedAt             DateTime              @updatedAt
+  deletedAt             DateTime?
+
+  firmProfile FirmProfile @relation(fields: [firmProfileId], references: [id], onDelete: Cascade)
 
   @@index([workspaceId])
 }
@@ -967,6 +1022,8 @@ model DisclosureCategory {
   slug                String
   status              DisclosureCategoryStatus @default(ACTIVE)
   suppressionEvidence String?
+  /// Versioned contextual review instructions; changes require profile reapproval.
+  controlConfig       Json?
   advItemRef          String?
   advPage             Int?
   description         String?
@@ -1003,12 +1060,17 @@ model FirmProfileVersion {
   firmProfileId    String
   workspaceId      String
   versionType      FirmProfileVersionType
+  /// Published sequence number for APPROVED versions; null for INITIAL_SETUP.
+  versionNumber    Int?
+  changeRationale  String?                @db.Text
+  supersededAt     DateTime?
   approvedByUserId String?
   approvedAt       DateTime               @default(now())
   snapshot         Json
 
   firmProfile FirmProfile @relation(fields: [firmProfileId], references: [id], onDelete: Cascade)
 
+  @@unique([firmProfileId, versionNumber])
   @@index([firmProfileId, approvedAt])
   @@index([workspaceId])
 }
@@ -1508,16 +1570,17 @@ model StackAssessment {
 }
 
 model StackAssessmentLead {
-  id                      String          @id @default(cuid())
-  assessmentId            String          @unique
-  assessment              StackAssessment @relation(fields: [assessmentId], references: [id], onDelete: Cascade)
-  email                   String
-  firmName                String?
-  role                    String?
-  detailedReviewRequested Boolean         @default(true)
-  emailSentAt             DateTime?
-  createdAt               DateTime        @default(now())
-  updatedAt               DateTime        @updatedAt
+  id                        String          @id @default(cuid())
+  assessmentId              String          @unique
+  assessment                StackAssessment @relation(fields: [assessmentId], references: [id], onDelete: Cascade)
+  email                     String
+  firmName                  String?
+  role                      String?
+  detailedReviewRequested   Boolean         @default(true)
+  evidenceReviewRequestedAt DateTime?
+  emailSentAt               DateTime?
+  createdAt                 DateTime        @default(now())
+  updatedAt                 DateTime        @updatedAt
 
   @@index([email])
   @@index([createdAt])

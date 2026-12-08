@@ -22,11 +22,13 @@ export function ContextualControlEditor({
   workspaceId,
   onClose,
   onSaved,
+  canWrite,
 }: {
   category: DisclosureCategoryDto | null;
   workspaceId: string;
   onClose: () => void;
   onSaved: () => Promise<void>;
+  canWrite: boolean;
 }): React.JSX.Element {
   const [value, setValue] = useState<ContextualControl>({
     applicability: "",
@@ -35,6 +37,9 @@ export function ContextualControlEditor({
     policyBasis: "",
     exceptions: "",
     effectiveDate: new Date().toISOString().slice(0, 10),
+    reviewerQuestion: "",
+    missingEvidenceHandling: "",
+    reviewOwner: "",
   });
   const [keywords, setKeywords] = useState("");
   const [error, setError] = useState<string | null>(null);
@@ -49,18 +54,25 @@ export function ContextualControlEditor({
         policyBasis: "",
         exceptions: "",
         effectiveDate: new Date().toISOString().slice(0, 10),
+        reviewerQuestion: "",
+        missingEvidenceHandling: "",
+        reviewOwner: "",
       },
     );
     setKeywords(config?.triggerKeywords.join(", ") ?? "");
     setError(null);
   }, [category]);
   async function save() {
+    if (!canWrite) return;
     const parsed = contextualControlSchema.safeParse({
       ...value,
       triggerKeywords: keywords
         .split(",")
         .map((k) => k.trim())
         .filter(Boolean),
+      reviewerQuestion: value.reviewerQuestion || undefined,
+      missingEvidenceHandling: value.missingEvidenceHandling || undefined,
+      reviewOwner: value.reviewOwner || undefined,
     });
     if (!parsed.success) {
       setError(parsed.error.issues[0]?.message ?? "Complete all fields");
@@ -94,42 +106,64 @@ export function ContextualControlEditor({
     >
       <DialogContent className="max-h-[90vh] overflow-y-auto">
         <DialogHeader>
-          <DialogTitle>{category?.displayName}: review control</DialogTitle>
+          <DialogTitle>{category?.displayName}: review check</DialogTitle>
           <DialogDescription>
-            Save the firm's instructions, then approve the profile to activate
-            this version. Trigger keywords identify recommendations for
-            contextual review; exceptions and external evidence require human
-            assessment.
+            Firm-approved instructions for preparing supervisory review. Save
+            the check, then approve a playbook version to publish. Catalog
+            basis: {category?.advItemRef ?? "—"}. Brochure presence alone does
+            not close a concern.
           </DialogDescription>
         </DialogHeader>
         {(
           [
             [
               "applicability",
-              "Applicability: advisers, activities and recommendations",
+              "When relevant — activities, adviser/client context, triggers",
             ],
-            ["evidenceRequirements", "Required evidence and sources"],
-            ["policyBasis", "Firm policy / regulatory basis"],
-            ["exceptions", "Exceptions and how reviewers should assess them"],
+            ["evidenceRequirements", "Evidence to examine and supported source types"],
+            [
+              "reviewerQuestion",
+              "Reviewer question (what should the reviewer assess?)",
+            ],
+            [
+              "missingEvidenceHandling",
+              "When information is missing or applicability is uncertain",
+            ],
+            ["policyBasis", "Firm policy reference (separate from legal citations)"],
+            ["exceptions", "Documented applicability decisions / exceptions"],
           ] as const
         ).map(([key, label]) => (
           <div key={key} className="space-y-1">
             <Label htmlFor={`control-${key}`}>{label}</Label>
             <Textarea
               id={`control-${key}`}
-              value={value[key]}
+              value={value[key] ?? ""}
+              disabled={!canWrite || saving}
               onChange={(e) =>
                 setValue((v) => ({ ...v, [key]: e.target.value }))
               }
             />
           </div>
         ))}
+        <div className="space-y-1">
+          <Label htmlFor="control-owner">Review owner / routing</Label>
+          <Input
+            id="control-owner"
+            value={value.reviewOwner ?? ""}
+            disabled={!canWrite || saving}
+            onChange={(e) =>
+              setValue((v) => ({ ...v, reviewOwner: e.target.value }))
+            }
+            placeholder="e.g. Outsourced CCO desk"
+          />
+        </div>
         <Label htmlFor="control-keywords">
           Recommendation trigger keywords (comma separated)
         </Label>
         <Input
           id="control-keywords"
           value={keywords}
+          disabled={!canWrite || saving}
           onChange={(e) => setKeywords(e.target.value)}
           placeholder="annuity, rollover, commission"
         />
@@ -138,6 +172,7 @@ export function ContextualControlEditor({
           id="control-date"
           type="date"
           value={value.effectiveDate}
+          disabled={!canWrite || saving}
           onChange={(e) =>
             setValue((v) => ({ ...v, effectiveDate: e.target.value }))
           }
@@ -147,9 +182,11 @@ export function ContextualControlEditor({
             {error}
           </p>
         ) : null}
-        <Button disabled={saving} onClick={() => void save()}>
-          {saving ? "Saving…" : "Save for CCO approval"}
-        </Button>
+        {canWrite ? (
+          <Button disabled={saving} onClick={() => void save()}>
+            {saving ? "Saving…" : "Save for version approval"}
+          </Button>
+        ) : null}
       </DialogContent>
     </Dialog>
   );

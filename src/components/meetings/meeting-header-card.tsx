@@ -76,6 +76,7 @@ export function MeetingHeaderCard({
   status,
   supersededById,
   supersedesId,
+  actions,
 }: {
   clientName: string;
   meetingDate: Date;
@@ -85,13 +86,17 @@ export function MeetingHeaderCard({
   status: MeetingStatus | string;
   supersededById?: string | null;
   supersedesId?: string | null;
+  actions?: React.ReactNode;
 }): React.ReactElement {
   return (
     <div className="rounded-xl border border-border bg-card px-5 py-4 shadow-sm">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <h2 className="text-[18px] font-medium leading-snug text-foreground">{clientName}</h2>
         <div className="flex flex-col items-end gap-1.5">
-          <MeetingStatusPill status={status} />
+          <div className="flex flex-wrap items-center justify-end gap-2">
+            {actions}
+            <MeetingStatusPill status={status} />
+          </div>
           {/* CV-TR-16 */}
           {supersededById || supersedesId ? (
             <SupersessionBadge

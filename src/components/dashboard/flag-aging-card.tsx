@@ -10,10 +10,10 @@ export function FlagAgingCard({ aging }: FlagAgingCardProps): React.JSX.Element 
   const total = aging.buckets.reduce((sum, b) => sum + b.count, 0);
 
   return (
-    <DashboardCard title="Flag Aging">
+    <DashboardCard title="Finding age" description="Open findings, by days since raised.">
       <Metric
         value={aging.avgDaysOpen === null ? "—" : aging.avgDaysOpen}
-        unit="days avg open"
+        unit={`days open on average · ${total} open`}
       />
       <div className="my-3 flex h-2 gap-0.5 overflow-hidden rounded-[4px]">
         {total === 0 ? (
@@ -39,15 +39,18 @@ export function FlagAgingCard({ aging }: FlagAgingCardProps): React.JSX.Element 
         ))}
       </div>
       {aging.pastSla > 0 ? (
-        <div className="mt-3 flex items-center gap-1.5 border-t border-surface-border pt-3 text-[11.5px] font-semibold text-semantic-danger">
+        <div className="mt-3 flex items-center gap-1.5 border-t border-surface-border pt-3 text-[12px] font-semibold text-warning-text">
           <AlertCircle className="h-[13px] w-[13px] shrink-0" strokeWidth={2} aria-hidden />
-          {aging.pastSla} {aging.pastSla === 1 ? "flag" : "flags"} past SLA
+          {aging.pastSla} open longer than {aging.slaDays} days
         </div>
       ) : (
-        <div className="mt-3 flex items-center gap-1.5 border-t border-surface-border pt-3 text-[11.5px] font-semibold text-brand">
-          All flags within {aging.slaDays}-day SLA
+        <div className="mt-3 border-t border-surface-border pt-3 text-[12px] text-text-secondary">
+          None open longer than {aging.slaDays} days
         </div>
       )}
+      <p className="mt-1.5 text-[11.5px] text-text-secondary">
+        {aging.slaDays} days is a reporting bucket, not a configured review SLA.
+      </p>
     </DashboardCard>
   );
 }

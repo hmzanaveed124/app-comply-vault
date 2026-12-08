@@ -138,6 +138,12 @@ export type IntegrationSyncLog = $Result.DefaultSelection<Prisma.$IntegrationSyn
  */
 export type FirmProfile = $Result.DefaultSelection<Prisma.$FirmProfilePayload>
 /**
+ * Model ReviewPlaybookSchedule
+ * Persisted review cadence preferences. Does not itself execute batches —
+ * ordinary review runs through Daily review / meeting processing jobs.
+ */
+export type ReviewPlaybookSchedule = $Result.DefaultSelection<Prisma.$ReviewPlaybookSchedulePayload>
+/**
  * Model DisclosureCategory
  * 
  */
@@ -408,7 +414,10 @@ export const AuditAction: {
   CANDIDATE_PACK_APPROVED: 'CANDIDATE_PACK_APPROVED',
   SUPERVISORY_OUTCOME_ASSIGNED: 'SUPERVISORY_OUTCOME_ASSIGNED',
   SUPERVISORY_SAMPLE_SELECTED: 'SUPERVISORY_SAMPLE_SELECTED',
-  FINDING_VIEWED: 'FINDING_VIEWED'
+  FINDING_VIEWED: 'FINDING_VIEWED',
+  PLAYBOOK_CONTEXT_UPDATED: 'PLAYBOOK_CONTEXT_UPDATED',
+  PLAYBOOK_SCHEDULE_UPDATED: 'PLAYBOOK_SCHEDULE_UPDATED',
+  PLAYBOOK_VERSION_APPROVED: 'PLAYBOOK_VERSION_APPROVED'
 };
 
 export type AuditAction = (typeof AuditAction)[keyof typeof AuditAction]
@@ -615,6 +624,26 @@ export const SuppressionAction: {
 };
 
 export type SuppressionAction = (typeof SuppressionAction)[keyof typeof SuppressionAction]
+
+
+export const FirmContextStatus: {
+  UNKNOWN: 'UNKNOWN',
+  DRAFT: 'DRAFT',
+  VERIFIED: 'VERIFIED',
+  STALE: 'STALE',
+  UNAVAILABLE: 'UNAVAILABLE'
+};
+
+export type FirmContextStatus = (typeof FirmContextStatus)[keyof typeof FirmContextStatus]
+
+
+export const ReviewPlaybookCadence: {
+  DAILY: 'DAILY',
+  WEEKDAYS: 'WEEKDAYS',
+  WEEKLY: 'WEEKLY'
+};
+
+export type ReviewPlaybookCadence = (typeof ReviewPlaybookCadence)[keyof typeof ReviewPlaybookCadence]
 
 
 export const EvidenceSourceType: {
@@ -891,6 +920,14 @@ export const FirmProfileVersionType: typeof $Enums.FirmProfileVersionType
 export type SuppressionAction = $Enums.SuppressionAction
 
 export const SuppressionAction: typeof $Enums.SuppressionAction
+
+export type FirmContextStatus = $Enums.FirmContextStatus
+
+export const FirmContextStatus: typeof $Enums.FirmContextStatus
+
+export type ReviewPlaybookCadence = $Enums.ReviewPlaybookCadence
+
+export const ReviewPlaybookCadence: typeof $Enums.ReviewPlaybookCadence
 
 export type EvidenceSourceType = $Enums.EvidenceSourceType
 
@@ -1305,6 +1342,16 @@ export class PrismaClient<
     * ```
     */
   get firmProfile(): Prisma.FirmProfileDelegate<ExtArgs, ClientOptions>;
+
+  /**
+   * `prisma.reviewPlaybookSchedule`: Exposes CRUD operations for the **ReviewPlaybookSchedule** model.
+    * Example usage:
+    * ```ts
+    * // Fetch zero or more ReviewPlaybookSchedules
+    * const reviewPlaybookSchedules = await prisma.reviewPlaybookSchedule.findMany()
+    * ```
+    */
+  get reviewPlaybookSchedule(): Prisma.ReviewPlaybookScheduleDelegate<ExtArgs, ClientOptions>;
 
   /**
    * `prisma.disclosureCategory`: Exposes CRUD operations for the **DisclosureCategory** model.
@@ -1980,6 +2027,7 @@ export namespace Prisma {
     IntegrationConfig: 'IntegrationConfig',
     IntegrationSyncLog: 'IntegrationSyncLog',
     FirmProfile: 'FirmProfile',
+    ReviewPlaybookSchedule: 'ReviewPlaybookSchedule',
     DisclosureCategory: 'DisclosureCategory',
     SuppressionLogEntry: 'SuppressionLogEntry',
     FirmProfileVersion: 'FirmProfileVersion',
@@ -2019,7 +2067,7 @@ export namespace Prisma {
       omit: GlobalOmitOptions
     }
     meta: {
-      modelProps: "workspace" | "candidateResponsePack" | "indexCoverageManifest" | "parkedIngest" | "userWorkspace" | "meeting" | "version" | "recordSeal" | "flag" | "resolutionRecord" | "evidenceClassification" | "actionItem" | "evidenceLink" | "verification" | "auditEvent" | "account" | "session" | "user" | "verificationToken" | "invitation" | "integrationCredential" | "integrationConfig" | "integrationSyncLog" | "firmProfile" | "disclosureCategory" | "suppressionLogEntry" | "firmProfileVersion" | "client" | "clientHousehold" | "clientHouseholdMember" | "clientActivity" | "emailAlias" | "evidenceItem" | "evidenceTag" | "evidenceEmbedding" | "communicationThread" | "supervisorySamplingConfig" | "communication" | "attachment" | "mailboxConnection" | "ingestJob" | "emailTriageItem" | "lead" | "stackAssessment" | "stackAssessmentLead"
+      modelProps: "workspace" | "candidateResponsePack" | "indexCoverageManifest" | "parkedIngest" | "userWorkspace" | "meeting" | "version" | "recordSeal" | "flag" | "resolutionRecord" | "evidenceClassification" | "actionItem" | "evidenceLink" | "verification" | "auditEvent" | "account" | "session" | "user" | "verificationToken" | "invitation" | "integrationCredential" | "integrationConfig" | "integrationSyncLog" | "firmProfile" | "reviewPlaybookSchedule" | "disclosureCategory" | "suppressionLogEntry" | "firmProfileVersion" | "client" | "clientHousehold" | "clientHouseholdMember" | "clientActivity" | "emailAlias" | "evidenceItem" | "evidenceTag" | "evidenceEmbedding" | "communicationThread" | "supervisorySamplingConfig" | "communication" | "attachment" | "mailboxConnection" | "ingestJob" | "emailTriageItem" | "lead" | "stackAssessment" | "stackAssessmentLead"
       txIsolationLevel: Prisma.TransactionIsolationLevel
     }
     model: {
@@ -3799,6 +3847,80 @@ export namespace Prisma {
           }
         }
       }
+      ReviewPlaybookSchedule: {
+        payload: Prisma.$ReviewPlaybookSchedulePayload<ExtArgs>
+        fields: Prisma.ReviewPlaybookScheduleFieldRefs
+        operations: {
+          findUnique: {
+            args: Prisma.ReviewPlaybookScheduleFindUniqueArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$ReviewPlaybookSchedulePayload> | null
+          }
+          findUniqueOrThrow: {
+            args: Prisma.ReviewPlaybookScheduleFindUniqueOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$ReviewPlaybookSchedulePayload>
+          }
+          findFirst: {
+            args: Prisma.ReviewPlaybookScheduleFindFirstArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$ReviewPlaybookSchedulePayload> | null
+          }
+          findFirstOrThrow: {
+            args: Prisma.ReviewPlaybookScheduleFindFirstOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$ReviewPlaybookSchedulePayload>
+          }
+          findMany: {
+            args: Prisma.ReviewPlaybookScheduleFindManyArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$ReviewPlaybookSchedulePayload>[]
+          }
+          create: {
+            args: Prisma.ReviewPlaybookScheduleCreateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$ReviewPlaybookSchedulePayload>
+          }
+          createMany: {
+            args: Prisma.ReviewPlaybookScheduleCreateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          createManyAndReturn: {
+            args: Prisma.ReviewPlaybookScheduleCreateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$ReviewPlaybookSchedulePayload>[]
+          }
+          delete: {
+            args: Prisma.ReviewPlaybookScheduleDeleteArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$ReviewPlaybookSchedulePayload>
+          }
+          update: {
+            args: Prisma.ReviewPlaybookScheduleUpdateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$ReviewPlaybookSchedulePayload>
+          }
+          deleteMany: {
+            args: Prisma.ReviewPlaybookScheduleDeleteManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateMany: {
+            args: Prisma.ReviewPlaybookScheduleUpdateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateManyAndReturn: {
+            args: Prisma.ReviewPlaybookScheduleUpdateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$ReviewPlaybookSchedulePayload>[]
+          }
+          upsert: {
+            args: Prisma.ReviewPlaybookScheduleUpsertArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$ReviewPlaybookSchedulePayload>
+          }
+          aggregate: {
+            args: Prisma.ReviewPlaybookScheduleAggregateArgs<ExtArgs>
+            result: $Utils.Optional<AggregateReviewPlaybookSchedule>
+          }
+          groupBy: {
+            args: Prisma.ReviewPlaybookScheduleGroupByArgs<ExtArgs>
+            result: $Utils.Optional<ReviewPlaybookScheduleGroupByOutputType>[]
+          }
+          count: {
+            args: Prisma.ReviewPlaybookScheduleCountArgs<ExtArgs>
+            result: $Utils.Optional<ReviewPlaybookScheduleCountAggregateOutputType> | number
+          }
+        }
+      }
       DisclosureCategory: {
         payload: Prisma.$DisclosureCategoryPayload<ExtArgs>
         fields: Prisma.DisclosureCategoryFieldRefs
@@ -5457,6 +5579,7 @@ export namespace Prisma {
     integrationConfig?: IntegrationConfigOmit
     integrationSyncLog?: IntegrationSyncLogOmit
     firmProfile?: FirmProfileOmit
+    reviewPlaybookSchedule?: ReviewPlaybookScheduleOmit
     disclosureCategory?: DisclosureCategoryOmit
     suppressionLogEntry?: SuppressionLogEntryOmit
     firmProfileVersion?: FirmProfileVersionOmit
@@ -17465,6 +17588,7 @@ export namespace Prisma {
     reviewDueAt: Date | null
     materiality: $Enums.FindingMateriality | null
     policyMappingCode: string | null
+    playbookVersionId: string | null
     createdAt: Date | null
     updatedAt: Date | null
   }
@@ -17496,6 +17620,7 @@ export namespace Prisma {
     reviewDueAt: Date | null
     materiality: $Enums.FindingMateriality | null
     policyMappingCode: string | null
+    playbookVersionId: string | null
     createdAt: Date | null
     updatedAt: Date | null
   }
@@ -17528,6 +17653,7 @@ export namespace Prisma {
     reviewDueAt: number
     materiality: number
     policyMappingCode: number
+    playbookVersionId: number
     createdAt: number
     updatedAt: number
     _all: number
@@ -17561,6 +17687,7 @@ export namespace Prisma {
     reviewDueAt?: true
     materiality?: true
     policyMappingCode?: true
+    playbookVersionId?: true
     createdAt?: true
     updatedAt?: true
   }
@@ -17592,6 +17719,7 @@ export namespace Prisma {
     reviewDueAt?: true
     materiality?: true
     policyMappingCode?: true
+    playbookVersionId?: true
     createdAt?: true
     updatedAt?: true
   }
@@ -17624,6 +17752,7 @@ export namespace Prisma {
     reviewDueAt?: true
     materiality?: true
     policyMappingCode?: true
+    playbookVersionId?: true
     createdAt?: true
     updatedAt?: true
     _all?: true
@@ -17729,6 +17858,7 @@ export namespace Prisma {
     reviewDueAt: Date | null
     materiality: $Enums.FindingMateriality | null
     policyMappingCode: string | null
+    playbookVersionId: string | null
     createdAt: Date
     updatedAt: Date
     _count: FlagCountAggregateOutputType | null
@@ -17778,6 +17908,7 @@ export namespace Prisma {
     reviewDueAt?: boolean
     materiality?: boolean
     policyMappingCode?: boolean
+    playbookVersionId?: boolean
     createdAt?: boolean
     updatedAt?: boolean
     meeting?: boolean | Flag$meetingArgs<ExtArgs>
@@ -17816,6 +17947,7 @@ export namespace Prisma {
     reviewDueAt?: boolean
     materiality?: boolean
     policyMappingCode?: boolean
+    playbookVersionId?: boolean
     createdAt?: boolean
     updatedAt?: boolean
     meeting?: boolean | Flag$meetingArgs<ExtArgs>
@@ -17853,6 +17985,7 @@ export namespace Prisma {
     reviewDueAt?: boolean
     materiality?: boolean
     policyMappingCode?: boolean
+    playbookVersionId?: boolean
     createdAt?: boolean
     updatedAt?: boolean
     meeting?: boolean | Flag$meetingArgs<ExtArgs>
@@ -17890,11 +18023,12 @@ export namespace Prisma {
     reviewDueAt?: boolean
     materiality?: boolean
     policyMappingCode?: boolean
+    playbookVersionId?: boolean
     createdAt?: boolean
     updatedAt?: boolean
   }
 
-  export type FlagOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "workspaceId" | "meetingId" | "sourceType" | "sourceId" | "communicationId" | "dedupeKey" | "type" | "severity" | "status" | "evidence" | "createdByType" | "createdByUserId" | "resolvedByUserId" | "resolvedAt" | "resolutionType" | "resolutionNote" | "cmDisposition" | "escalationReason" | "cmTriageNote" | "cmTriagedAt" | "cmTriagedByUserId" | "escalatedAt" | "assignedToUserId" | "reviewDueAt" | "materiality" | "policyMappingCode" | "createdAt" | "updatedAt", ExtArgs["result"]["flag"]>
+  export type FlagOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "workspaceId" | "meetingId" | "sourceType" | "sourceId" | "communicationId" | "dedupeKey" | "type" | "severity" | "status" | "evidence" | "createdByType" | "createdByUserId" | "resolvedByUserId" | "resolvedAt" | "resolutionType" | "resolutionNote" | "cmDisposition" | "escalationReason" | "cmTriageNote" | "cmTriagedAt" | "cmTriagedByUserId" | "escalatedAt" | "assignedToUserId" | "reviewDueAt" | "materiality" | "policyMappingCode" | "playbookVersionId" | "createdAt" | "updatedAt", ExtArgs["result"]["flag"]>
   export type FlagInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     meeting?: boolean | Flag$meetingArgs<ExtArgs>
     communication?: boolean | Flag$communicationArgs<ExtArgs>
@@ -17974,6 +18108,10 @@ export namespace Prisma {
       reviewDueAt: Date | null
       materiality: $Enums.FindingMateriality | null
       policyMappingCode: string | null
+      /**
+       * FirmProfileVersion id used when this observation was created (historical reference).
+       */
+      playbookVersionId: string | null
       createdAt: Date
       updatedAt: Date
     }, ExtArgs["result"]["flag"]>
@@ -18432,6 +18570,7 @@ export namespace Prisma {
     readonly reviewDueAt: FieldRef<"Flag", 'DateTime'>
     readonly materiality: FieldRef<"Flag", 'FindingMateriality'>
     readonly policyMappingCode: FieldRef<"Flag", 'String'>
+    readonly playbookVersionId: FieldRef<"Flag", 'String'>
     readonly createdAt: FieldRef<"Flag", 'DateTime'>
     readonly updatedAt: FieldRef<"Flag", 'DateTime'>
   }
@@ -33946,6 +34085,7 @@ export namespace Prisma {
     provider: $Enums.IntegrationProvider | null
     action: string | null
     status: string | null
+    externalId: string | null
     attempts: number | null
     errorMessage: string | null
     createdAt: Date | null
@@ -33959,6 +34099,7 @@ export namespace Prisma {
     provider: $Enums.IntegrationProvider | null
     action: string | null
     status: string | null
+    externalId: string | null
     attempts: number | null
     errorMessage: string | null
     createdAt: Date | null
@@ -33972,6 +34113,7 @@ export namespace Prisma {
     provider: number
     action: number
     status: number
+    externalId: number
     attempts: number
     errorMessage: number
     createdAt: number
@@ -33995,6 +34137,7 @@ export namespace Prisma {
     provider?: true
     action?: true
     status?: true
+    externalId?: true
     attempts?: true
     errorMessage?: true
     createdAt?: true
@@ -34008,6 +34151,7 @@ export namespace Prisma {
     provider?: true
     action?: true
     status?: true
+    externalId?: true
     attempts?: true
     errorMessage?: true
     createdAt?: true
@@ -34021,6 +34165,7 @@ export namespace Prisma {
     provider?: true
     action?: true
     status?: true
+    externalId?: true
     attempts?: true
     errorMessage?: true
     createdAt?: true
@@ -34121,6 +34266,7 @@ export namespace Prisma {
     provider: $Enums.IntegrationProvider
     action: string
     status: string
+    externalId: string | null
     attempts: number
     errorMessage: string | null
     createdAt: Date
@@ -34153,6 +34299,7 @@ export namespace Prisma {
     provider?: boolean
     action?: boolean
     status?: boolean
+    externalId?: boolean
     attempts?: boolean
     errorMessage?: boolean
     createdAt?: boolean
@@ -34168,6 +34315,7 @@ export namespace Prisma {
     provider?: boolean
     action?: boolean
     status?: boolean
+    externalId?: boolean
     attempts?: boolean
     errorMessage?: boolean
     createdAt?: boolean
@@ -34183,6 +34331,7 @@ export namespace Prisma {
     provider?: boolean
     action?: boolean
     status?: boolean
+    externalId?: boolean
     attempts?: boolean
     errorMessage?: boolean
     createdAt?: boolean
@@ -34198,13 +34347,14 @@ export namespace Prisma {
     provider?: boolean
     action?: boolean
     status?: boolean
+    externalId?: boolean
     attempts?: boolean
     errorMessage?: boolean
     createdAt?: boolean
     completedAt?: boolean
   }
 
-  export type IntegrationSyncLogOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "integrationConfigId" | "meetingId" | "provider" | "action" | "status" | "attempts" | "errorMessage" | "createdAt" | "completedAt", ExtArgs["result"]["integrationSyncLog"]>
+  export type IntegrationSyncLogOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "integrationConfigId" | "meetingId" | "provider" | "action" | "status" | "externalId" | "attempts" | "errorMessage" | "createdAt" | "completedAt", ExtArgs["result"]["integrationSyncLog"]>
   export type IntegrationSyncLogInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     integrationConfig?: boolean | IntegrationSyncLog$integrationConfigArgs<ExtArgs>
     meeting?: boolean | IntegrationSyncLog$meetingArgs<ExtArgs>
@@ -34231,6 +34381,7 @@ export namespace Prisma {
       provider: $Enums.IntegrationProvider
       action: string
       status: string
+      externalId: string | null
       attempts: number
       errorMessage: string | null
       createdAt: Date
@@ -34666,6 +34817,7 @@ export namespace Prisma {
     readonly provider: FieldRef<"IntegrationSyncLog", 'IntegrationProvider'>
     readonly action: FieldRef<"IntegrationSyncLog", 'String'>
     readonly status: FieldRef<"IntegrationSyncLog", 'String'>
+    readonly externalId: FieldRef<"IntegrationSyncLog", 'String'>
     readonly attempts: FieldRef<"IntegrationSyncLog", 'Int'>
     readonly errorMessage: FieldRef<"IntegrationSyncLog", 'String'>
     readonly createdAt: FieldRef<"IntegrationSyncLog", 'DateTime'>
@@ -35136,10 +35288,12 @@ export namespace Prisma {
 
   export type FirmProfileAvgAggregateOutputType = {
     aumUsd: Decimal | null
+    publishedVersionNumber: number | null
   }
 
   export type FirmProfileSumAggregateOutputType = {
     aumUsd: Decimal | null
+    publishedVersionNumber: number | null
   }
 
   export type FirmProfileMinAggregateOutputType = {
@@ -35152,9 +35306,20 @@ export namespace Prisma {
     aumUsd: Decimal | null
     advDocumentUrl: string | null
     advDocumentKey: string | null
+    businessActivities: string | null
+    registrationJurisdiction: string | null
+    adviserRoles: string | null
+    compensationArrangements: string | null
+    clientTypes: string | null
+    interactionTypes: string | null
+    contextStatus: $Enums.FirmContextStatus | null
+    contextVerifiedAt: Date | null
+    contextVerifiedByUserId: string | null
+    contextNotes: string | null
     setupCompletedAt: Date | null
     approvedAt: Date | null
     approvedByUserId: string | null
+    publishedVersionNumber: number | null
     createdAt: Date | null
     updatedAt: Date | null
     deletedAt: Date | null
@@ -35170,9 +35335,20 @@ export namespace Prisma {
     aumUsd: Decimal | null
     advDocumentUrl: string | null
     advDocumentKey: string | null
+    businessActivities: string | null
+    registrationJurisdiction: string | null
+    adviserRoles: string | null
+    compensationArrangements: string | null
+    clientTypes: string | null
+    interactionTypes: string | null
+    contextStatus: $Enums.FirmContextStatus | null
+    contextVerifiedAt: Date | null
+    contextVerifiedByUserId: string | null
+    contextNotes: string | null
     setupCompletedAt: Date | null
     approvedAt: Date | null
     approvedByUserId: string | null
+    publishedVersionNumber: number | null
     createdAt: Date | null
     updatedAt: Date | null
     deletedAt: Date | null
@@ -35189,9 +35365,20 @@ export namespace Prisma {
     advDocumentUrl: number
     advDocumentKey: number
     riskFlags: number
+    businessActivities: number
+    registrationJurisdiction: number
+    adviserRoles: number
+    compensationArrangements: number
+    clientTypes: number
+    interactionTypes: number
+    contextStatus: number
+    contextVerifiedAt: number
+    contextVerifiedByUserId: number
+    contextNotes: number
     setupCompletedAt: number
     approvedAt: number
     approvedByUserId: number
+    publishedVersionNumber: number
     createdAt: number
     updatedAt: number
     deletedAt: number
@@ -35201,10 +35388,12 @@ export namespace Prisma {
 
   export type FirmProfileAvgAggregateInputType = {
     aumUsd?: true
+    publishedVersionNumber?: true
   }
 
   export type FirmProfileSumAggregateInputType = {
     aumUsd?: true
+    publishedVersionNumber?: true
   }
 
   export type FirmProfileMinAggregateInputType = {
@@ -35217,9 +35406,20 @@ export namespace Prisma {
     aumUsd?: true
     advDocumentUrl?: true
     advDocumentKey?: true
+    businessActivities?: true
+    registrationJurisdiction?: true
+    adviserRoles?: true
+    compensationArrangements?: true
+    clientTypes?: true
+    interactionTypes?: true
+    contextStatus?: true
+    contextVerifiedAt?: true
+    contextVerifiedByUserId?: true
+    contextNotes?: true
     setupCompletedAt?: true
     approvedAt?: true
     approvedByUserId?: true
+    publishedVersionNumber?: true
     createdAt?: true
     updatedAt?: true
     deletedAt?: true
@@ -35235,9 +35435,20 @@ export namespace Prisma {
     aumUsd?: true
     advDocumentUrl?: true
     advDocumentKey?: true
+    businessActivities?: true
+    registrationJurisdiction?: true
+    adviserRoles?: true
+    compensationArrangements?: true
+    clientTypes?: true
+    interactionTypes?: true
+    contextStatus?: true
+    contextVerifiedAt?: true
+    contextVerifiedByUserId?: true
+    contextNotes?: true
     setupCompletedAt?: true
     approvedAt?: true
     approvedByUserId?: true
+    publishedVersionNumber?: true
     createdAt?: true
     updatedAt?: true
     deletedAt?: true
@@ -35254,9 +35465,20 @@ export namespace Prisma {
     advDocumentUrl?: true
     advDocumentKey?: true
     riskFlags?: true
+    businessActivities?: true
+    registrationJurisdiction?: true
+    adviserRoles?: true
+    compensationArrangements?: true
+    clientTypes?: true
+    interactionTypes?: true
+    contextStatus?: true
+    contextVerifiedAt?: true
+    contextVerifiedByUserId?: true
+    contextNotes?: true
     setupCompletedAt?: true
     approvedAt?: true
     approvedByUserId?: true
+    publishedVersionNumber?: true
     createdAt?: true
     updatedAt?: true
     deletedAt?: true
@@ -35360,9 +35582,20 @@ export namespace Prisma {
     advDocumentUrl: string | null
     advDocumentKey: string | null
     riskFlags: string[]
+    businessActivities: string | null
+    registrationJurisdiction: string | null
+    adviserRoles: string | null
+    compensationArrangements: string | null
+    clientTypes: string | null
+    interactionTypes: string | null
+    contextStatus: $Enums.FirmContextStatus
+    contextVerifiedAt: Date | null
+    contextVerifiedByUserId: string | null
+    contextNotes: string | null
     setupCompletedAt: Date | null
     approvedAt: Date | null
     approvedByUserId: string | null
+    publishedVersionNumber: number
     createdAt: Date
     updatedAt: Date
     deletedAt: Date | null
@@ -35398,9 +35631,20 @@ export namespace Prisma {
     advDocumentUrl?: boolean
     advDocumentKey?: boolean
     riskFlags?: boolean
+    businessActivities?: boolean
+    registrationJurisdiction?: boolean
+    adviserRoles?: boolean
+    compensationArrangements?: boolean
+    clientTypes?: boolean
+    interactionTypes?: boolean
+    contextStatus?: boolean
+    contextVerifiedAt?: boolean
+    contextVerifiedByUserId?: boolean
+    contextNotes?: boolean
     setupCompletedAt?: boolean
     approvedAt?: boolean
     approvedByUserId?: boolean
+    publishedVersionNumber?: boolean
     createdAt?: boolean
     updatedAt?: boolean
     deletedAt?: boolean
@@ -35408,6 +35652,7 @@ export namespace Prisma {
     disclosureCategories?: boolean | FirmProfile$disclosureCategoriesArgs<ExtArgs>
     suppressionLogs?: boolean | FirmProfile$suppressionLogsArgs<ExtArgs>
     versions?: boolean | FirmProfile$versionsArgs<ExtArgs>
+    reviewSchedule?: boolean | FirmProfile$reviewScheduleArgs<ExtArgs>
     _count?: boolean | FirmProfileCountOutputTypeDefaultArgs<ExtArgs>
   }, ExtArgs["result"]["firmProfile"]>
 
@@ -35422,9 +35667,20 @@ export namespace Prisma {
     advDocumentUrl?: boolean
     advDocumentKey?: boolean
     riskFlags?: boolean
+    businessActivities?: boolean
+    registrationJurisdiction?: boolean
+    adviserRoles?: boolean
+    compensationArrangements?: boolean
+    clientTypes?: boolean
+    interactionTypes?: boolean
+    contextStatus?: boolean
+    contextVerifiedAt?: boolean
+    contextVerifiedByUserId?: boolean
+    contextNotes?: boolean
     setupCompletedAt?: boolean
     approvedAt?: boolean
     approvedByUserId?: boolean
+    publishedVersionNumber?: boolean
     createdAt?: boolean
     updatedAt?: boolean
     deletedAt?: boolean
@@ -35442,9 +35698,20 @@ export namespace Prisma {
     advDocumentUrl?: boolean
     advDocumentKey?: boolean
     riskFlags?: boolean
+    businessActivities?: boolean
+    registrationJurisdiction?: boolean
+    adviserRoles?: boolean
+    compensationArrangements?: boolean
+    clientTypes?: boolean
+    interactionTypes?: boolean
+    contextStatus?: boolean
+    contextVerifiedAt?: boolean
+    contextVerifiedByUserId?: boolean
+    contextNotes?: boolean
     setupCompletedAt?: boolean
     approvedAt?: boolean
     approvedByUserId?: boolean
+    publishedVersionNumber?: boolean
     createdAt?: boolean
     updatedAt?: boolean
     deletedAt?: boolean
@@ -35462,20 +35729,32 @@ export namespace Prisma {
     advDocumentUrl?: boolean
     advDocumentKey?: boolean
     riskFlags?: boolean
+    businessActivities?: boolean
+    registrationJurisdiction?: boolean
+    adviserRoles?: boolean
+    compensationArrangements?: boolean
+    clientTypes?: boolean
+    interactionTypes?: boolean
+    contextStatus?: boolean
+    contextVerifiedAt?: boolean
+    contextVerifiedByUserId?: boolean
+    contextNotes?: boolean
     setupCompletedAt?: boolean
     approvedAt?: boolean
     approvedByUserId?: boolean
+    publishedVersionNumber?: boolean
     createdAt?: boolean
     updatedAt?: boolean
     deletedAt?: boolean
   }
 
-  export type FirmProfileOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "workspaceId" | "status" | "crdNumber" | "ccoName" | "advFilingDate" | "aumUsd" | "advDocumentUrl" | "advDocumentKey" | "riskFlags" | "setupCompletedAt" | "approvedAt" | "approvedByUserId" | "createdAt" | "updatedAt" | "deletedAt", ExtArgs["result"]["firmProfile"]>
+  export type FirmProfileOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "workspaceId" | "status" | "crdNumber" | "ccoName" | "advFilingDate" | "aumUsd" | "advDocumentUrl" | "advDocumentKey" | "riskFlags" | "businessActivities" | "registrationJurisdiction" | "adviserRoles" | "compensationArrangements" | "clientTypes" | "interactionTypes" | "contextStatus" | "contextVerifiedAt" | "contextVerifiedByUserId" | "contextNotes" | "setupCompletedAt" | "approvedAt" | "approvedByUserId" | "publishedVersionNumber" | "createdAt" | "updatedAt" | "deletedAt", ExtArgs["result"]["firmProfile"]>
   export type FirmProfileInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     workspace?: boolean | WorkspaceDefaultArgs<ExtArgs>
     disclosureCategories?: boolean | FirmProfile$disclosureCategoriesArgs<ExtArgs>
     suppressionLogs?: boolean | FirmProfile$suppressionLogsArgs<ExtArgs>
     versions?: boolean | FirmProfile$versionsArgs<ExtArgs>
+    reviewSchedule?: boolean | FirmProfile$reviewScheduleArgs<ExtArgs>
     _count?: boolean | FirmProfileCountOutputTypeDefaultArgs<ExtArgs>
   }
   export type FirmProfileIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
@@ -35492,6 +35771,7 @@ export namespace Prisma {
       disclosureCategories: Prisma.$DisclosureCategoryPayload<ExtArgs>[]
       suppressionLogs: Prisma.$SuppressionLogEntryPayload<ExtArgs>[]
       versions: Prisma.$FirmProfileVersionPayload<ExtArgs>[]
+      reviewSchedule: Prisma.$ReviewPlaybookSchedulePayload<ExtArgs> | null
     }
     scalars: $Extensions.GetPayloadResult<{
       id: string
@@ -35504,9 +35784,26 @@ export namespace Prisma {
       advDocumentUrl: string | null
       advDocumentKey: string | null
       riskFlags: string[]
+      /**
+       * Firm context used to interpret interactions (not automatic compliance).
+       */
+      businessActivities: string | null
+      registrationJurisdiction: string | null
+      adviserRoles: string | null
+      compensationArrangements: string | null
+      clientTypes: string | null
+      interactionTypes: string | null
+      contextStatus: $Enums.FirmContextStatus
+      contextVerifiedAt: Date | null
+      contextVerifiedByUserId: string | null
+      contextNotes: string | null
       setupCompletedAt: Date | null
       approvedAt: Date | null
       approvedByUserId: string | null
+      /**
+       * Monotonic published playbook version counter (0 until first approval).
+       */
+      publishedVersionNumber: number
       createdAt: Date
       updatedAt: Date
       deletedAt: Date | null
@@ -35908,6 +36205,7 @@ export namespace Prisma {
     disclosureCategories<T extends FirmProfile$disclosureCategoriesArgs<ExtArgs> = {}>(args?: Subset<T, FirmProfile$disclosureCategoriesArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$DisclosureCategoryPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     suppressionLogs<T extends FirmProfile$suppressionLogsArgs<ExtArgs> = {}>(args?: Subset<T, FirmProfile$suppressionLogsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$SuppressionLogEntryPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     versions<T extends FirmProfile$versionsArgs<ExtArgs> = {}>(args?: Subset<T, FirmProfile$versionsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$FirmProfileVersionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+    reviewSchedule<T extends FirmProfile$reviewScheduleArgs<ExtArgs> = {}>(args?: Subset<T, FirmProfile$reviewScheduleArgs<ExtArgs>>): Prisma__ReviewPlaybookScheduleClient<$Result.GetResult<Prisma.$ReviewPlaybookSchedulePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
     /**
      * Attaches callbacks for the resolution and/or rejection of the Promise.
      * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -35947,9 +36245,20 @@ export namespace Prisma {
     readonly advDocumentUrl: FieldRef<"FirmProfile", 'String'>
     readonly advDocumentKey: FieldRef<"FirmProfile", 'String'>
     readonly riskFlags: FieldRef<"FirmProfile", 'String[]'>
+    readonly businessActivities: FieldRef<"FirmProfile", 'String'>
+    readonly registrationJurisdiction: FieldRef<"FirmProfile", 'String'>
+    readonly adviserRoles: FieldRef<"FirmProfile", 'String'>
+    readonly compensationArrangements: FieldRef<"FirmProfile", 'String'>
+    readonly clientTypes: FieldRef<"FirmProfile", 'String'>
+    readonly interactionTypes: FieldRef<"FirmProfile", 'String'>
+    readonly contextStatus: FieldRef<"FirmProfile", 'FirmContextStatus'>
+    readonly contextVerifiedAt: FieldRef<"FirmProfile", 'DateTime'>
+    readonly contextVerifiedByUserId: FieldRef<"FirmProfile", 'String'>
+    readonly contextNotes: FieldRef<"FirmProfile", 'String'>
     readonly setupCompletedAt: FieldRef<"FirmProfile", 'DateTime'>
     readonly approvedAt: FieldRef<"FirmProfile", 'DateTime'>
     readonly approvedByUserId: FieldRef<"FirmProfile", 'String'>
+    readonly publishedVersionNumber: FieldRef<"FirmProfile", 'Int'>
     readonly createdAt: FieldRef<"FirmProfile", 'DateTime'>
     readonly updatedAt: FieldRef<"FirmProfile", 'DateTime'>
     readonly deletedAt: FieldRef<"FirmProfile", 'DateTime'>
@@ -36421,6 +36730,25 @@ export namespace Prisma {
   }
 
   /**
+   * FirmProfile.reviewSchedule
+   */
+  export type FirmProfile$reviewScheduleArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ReviewPlaybookSchedule
+     */
+    select?: ReviewPlaybookScheduleSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the ReviewPlaybookSchedule
+     */
+    omit?: ReviewPlaybookScheduleOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: ReviewPlaybookScheduleInclude<ExtArgs> | null
+    where?: ReviewPlaybookScheduleWhereInput
+  }
+
+  /**
    * FirmProfile without action
    */
   export type FirmProfileDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
@@ -36436,6 +36764,1141 @@ export namespace Prisma {
      * Choose, which related nodes to fetch as well
      */
     include?: FirmProfileInclude<ExtArgs> | null
+  }
+
+
+  /**
+   * Model ReviewPlaybookSchedule
+   */
+
+  export type AggregateReviewPlaybookSchedule = {
+    _count: ReviewPlaybookScheduleCountAggregateOutputType | null
+    _min: ReviewPlaybookScheduleMinAggregateOutputType | null
+    _max: ReviewPlaybookScheduleMaxAggregateOutputType | null
+  }
+
+  export type ReviewPlaybookScheduleMinAggregateOutputType = {
+    id: string | null
+    firmProfileId: string | null
+    workspaceId: string | null
+    cadence: $Enums.ReviewPlaybookCadence | null
+    timezone: string | null
+    notes: string | null
+    preferScheduledReview: boolean | null
+    createdAt: Date | null
+    updatedAt: Date | null
+    deletedAt: Date | null
+  }
+
+  export type ReviewPlaybookScheduleMaxAggregateOutputType = {
+    id: string | null
+    firmProfileId: string | null
+    workspaceId: string | null
+    cadence: $Enums.ReviewPlaybookCadence | null
+    timezone: string | null
+    notes: string | null
+    preferScheduledReview: boolean | null
+    createdAt: Date | null
+    updatedAt: Date | null
+    deletedAt: Date | null
+  }
+
+  export type ReviewPlaybookScheduleCountAggregateOutputType = {
+    id: number
+    firmProfileId: number
+    workspaceId: number
+    cadence: number
+    timezone: number
+    reviewerUserIds: number
+    notes: number
+    preferScheduledReview: number
+    createdAt: number
+    updatedAt: number
+    deletedAt: number
+    _all: number
+  }
+
+
+  export type ReviewPlaybookScheduleMinAggregateInputType = {
+    id?: true
+    firmProfileId?: true
+    workspaceId?: true
+    cadence?: true
+    timezone?: true
+    notes?: true
+    preferScheduledReview?: true
+    createdAt?: true
+    updatedAt?: true
+    deletedAt?: true
+  }
+
+  export type ReviewPlaybookScheduleMaxAggregateInputType = {
+    id?: true
+    firmProfileId?: true
+    workspaceId?: true
+    cadence?: true
+    timezone?: true
+    notes?: true
+    preferScheduledReview?: true
+    createdAt?: true
+    updatedAt?: true
+    deletedAt?: true
+  }
+
+  export type ReviewPlaybookScheduleCountAggregateInputType = {
+    id?: true
+    firmProfileId?: true
+    workspaceId?: true
+    cadence?: true
+    timezone?: true
+    reviewerUserIds?: true
+    notes?: true
+    preferScheduledReview?: true
+    createdAt?: true
+    updatedAt?: true
+    deletedAt?: true
+    _all?: true
+  }
+
+  export type ReviewPlaybookScheduleAggregateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which ReviewPlaybookSchedule to aggregate.
+     */
+    where?: ReviewPlaybookScheduleWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of ReviewPlaybookSchedules to fetch.
+     */
+    orderBy?: ReviewPlaybookScheduleOrderByWithRelationInput | ReviewPlaybookScheduleOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the start position
+     */
+    cursor?: ReviewPlaybookScheduleWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` ReviewPlaybookSchedules from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` ReviewPlaybookSchedules.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Count returned ReviewPlaybookSchedules
+    **/
+    _count?: true | ReviewPlaybookScheduleCountAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the minimum value
+    **/
+    _min?: ReviewPlaybookScheduleMinAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the maximum value
+    **/
+    _max?: ReviewPlaybookScheduleMaxAggregateInputType
+  }
+
+  export type GetReviewPlaybookScheduleAggregateType<T extends ReviewPlaybookScheduleAggregateArgs> = {
+        [P in keyof T & keyof AggregateReviewPlaybookSchedule]: P extends '_count' | 'count'
+      ? T[P] extends true
+        ? number
+        : GetScalarType<T[P], AggregateReviewPlaybookSchedule[P]>
+      : GetScalarType<T[P], AggregateReviewPlaybookSchedule[P]>
+  }
+
+
+
+
+  export type ReviewPlaybookScheduleGroupByArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: ReviewPlaybookScheduleWhereInput
+    orderBy?: ReviewPlaybookScheduleOrderByWithAggregationInput | ReviewPlaybookScheduleOrderByWithAggregationInput[]
+    by: ReviewPlaybookScheduleScalarFieldEnum[] | ReviewPlaybookScheduleScalarFieldEnum
+    having?: ReviewPlaybookScheduleScalarWhereWithAggregatesInput
+    take?: number
+    skip?: number
+    _count?: ReviewPlaybookScheduleCountAggregateInputType | true
+    _min?: ReviewPlaybookScheduleMinAggregateInputType
+    _max?: ReviewPlaybookScheduleMaxAggregateInputType
+  }
+
+  export type ReviewPlaybookScheduleGroupByOutputType = {
+    id: string
+    firmProfileId: string
+    workspaceId: string
+    cadence: $Enums.ReviewPlaybookCadence
+    timezone: string
+    reviewerUserIds: string[]
+    notes: string | null
+    preferScheduledReview: boolean
+    createdAt: Date
+    updatedAt: Date
+    deletedAt: Date | null
+    _count: ReviewPlaybookScheduleCountAggregateOutputType | null
+    _min: ReviewPlaybookScheduleMinAggregateOutputType | null
+    _max: ReviewPlaybookScheduleMaxAggregateOutputType | null
+  }
+
+  type GetReviewPlaybookScheduleGroupByPayload<T extends ReviewPlaybookScheduleGroupByArgs> = Prisma.PrismaPromise<
+    Array<
+      PickEnumerable<ReviewPlaybookScheduleGroupByOutputType, T['by']> &
+        {
+          [P in ((keyof T) & (keyof ReviewPlaybookScheduleGroupByOutputType))]: P extends '_count'
+            ? T[P] extends boolean
+              ? number
+              : GetScalarType<T[P], ReviewPlaybookScheduleGroupByOutputType[P]>
+            : GetScalarType<T[P], ReviewPlaybookScheduleGroupByOutputType[P]>
+        }
+      >
+    >
+
+
+  export type ReviewPlaybookScheduleSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    firmProfileId?: boolean
+    workspaceId?: boolean
+    cadence?: boolean
+    timezone?: boolean
+    reviewerUserIds?: boolean
+    notes?: boolean
+    preferScheduledReview?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+    deletedAt?: boolean
+    firmProfile?: boolean | FirmProfileDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["reviewPlaybookSchedule"]>
+
+  export type ReviewPlaybookScheduleSelectCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    firmProfileId?: boolean
+    workspaceId?: boolean
+    cadence?: boolean
+    timezone?: boolean
+    reviewerUserIds?: boolean
+    notes?: boolean
+    preferScheduledReview?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+    deletedAt?: boolean
+    firmProfile?: boolean | FirmProfileDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["reviewPlaybookSchedule"]>
+
+  export type ReviewPlaybookScheduleSelectUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    firmProfileId?: boolean
+    workspaceId?: boolean
+    cadence?: boolean
+    timezone?: boolean
+    reviewerUserIds?: boolean
+    notes?: boolean
+    preferScheduledReview?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+    deletedAt?: boolean
+    firmProfile?: boolean | FirmProfileDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["reviewPlaybookSchedule"]>
+
+  export type ReviewPlaybookScheduleSelectScalar = {
+    id?: boolean
+    firmProfileId?: boolean
+    workspaceId?: boolean
+    cadence?: boolean
+    timezone?: boolean
+    reviewerUserIds?: boolean
+    notes?: boolean
+    preferScheduledReview?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+    deletedAt?: boolean
+  }
+
+  export type ReviewPlaybookScheduleOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "firmProfileId" | "workspaceId" | "cadence" | "timezone" | "reviewerUserIds" | "notes" | "preferScheduledReview" | "createdAt" | "updatedAt" | "deletedAt", ExtArgs["result"]["reviewPlaybookSchedule"]>
+  export type ReviewPlaybookScheduleInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    firmProfile?: boolean | FirmProfileDefaultArgs<ExtArgs>
+  }
+  export type ReviewPlaybookScheduleIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    firmProfile?: boolean | FirmProfileDefaultArgs<ExtArgs>
+  }
+  export type ReviewPlaybookScheduleIncludeUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    firmProfile?: boolean | FirmProfileDefaultArgs<ExtArgs>
+  }
+
+  export type $ReviewPlaybookSchedulePayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    name: "ReviewPlaybookSchedule"
+    objects: {
+      firmProfile: Prisma.$FirmProfilePayload<ExtArgs>
+    }
+    scalars: $Extensions.GetPayloadResult<{
+      id: string
+      firmProfileId: string
+      workspaceId: string
+      cadence: $Enums.ReviewPlaybookCadence
+      timezone: string
+      reviewerUserIds: string[]
+      notes: string | null
+      /**
+       * Preference only — no dedicated playbook cron is wired yet.
+       */
+      preferScheduledReview: boolean
+      createdAt: Date
+      updatedAt: Date
+      deletedAt: Date | null
+    }, ExtArgs["result"]["reviewPlaybookSchedule"]>
+    composites: {}
+  }
+
+  type ReviewPlaybookScheduleGetPayload<S extends boolean | null | undefined | ReviewPlaybookScheduleDefaultArgs> = $Result.GetResult<Prisma.$ReviewPlaybookSchedulePayload, S>
+
+  type ReviewPlaybookScheduleCountArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> =
+    Omit<ReviewPlaybookScheduleFindManyArgs, 'select' | 'include' | 'distinct' | 'omit'> & {
+      select?: ReviewPlaybookScheduleCountAggregateInputType | true
+    }
+
+  export interface ReviewPlaybookScheduleDelegate<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> {
+    [K: symbol]: { types: Prisma.TypeMap<ExtArgs>['model']['ReviewPlaybookSchedule'], meta: { name: 'ReviewPlaybookSchedule' } }
+    /**
+     * Find zero or one ReviewPlaybookSchedule that matches the filter.
+     * @param {ReviewPlaybookScheduleFindUniqueArgs} args - Arguments to find a ReviewPlaybookSchedule
+     * @example
+     * // Get one ReviewPlaybookSchedule
+     * const reviewPlaybookSchedule = await prisma.reviewPlaybookSchedule.findUnique({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUnique<T extends ReviewPlaybookScheduleFindUniqueArgs>(args: SelectSubset<T, ReviewPlaybookScheduleFindUniqueArgs<ExtArgs>>): Prisma__ReviewPlaybookScheduleClient<$Result.GetResult<Prisma.$ReviewPlaybookSchedulePayload<ExtArgs>, T, "findUnique", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find one ReviewPlaybookSchedule that matches the filter or throw an error with `error.code='P2025'`
+     * if no matches were found.
+     * @param {ReviewPlaybookScheduleFindUniqueOrThrowArgs} args - Arguments to find a ReviewPlaybookSchedule
+     * @example
+     * // Get one ReviewPlaybookSchedule
+     * const reviewPlaybookSchedule = await prisma.reviewPlaybookSchedule.findUniqueOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUniqueOrThrow<T extends ReviewPlaybookScheduleFindUniqueOrThrowArgs>(args: SelectSubset<T, ReviewPlaybookScheduleFindUniqueOrThrowArgs<ExtArgs>>): Prisma__ReviewPlaybookScheduleClient<$Result.GetResult<Prisma.$ReviewPlaybookSchedulePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first ReviewPlaybookSchedule that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {ReviewPlaybookScheduleFindFirstArgs} args - Arguments to find a ReviewPlaybookSchedule
+     * @example
+     * // Get one ReviewPlaybookSchedule
+     * const reviewPlaybookSchedule = await prisma.reviewPlaybookSchedule.findFirst({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirst<T extends ReviewPlaybookScheduleFindFirstArgs>(args?: SelectSubset<T, ReviewPlaybookScheduleFindFirstArgs<ExtArgs>>): Prisma__ReviewPlaybookScheduleClient<$Result.GetResult<Prisma.$ReviewPlaybookSchedulePayload<ExtArgs>, T, "findFirst", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first ReviewPlaybookSchedule that matches the filter or
+     * throw `PrismaKnownClientError` with `P2025` code if no matches were found.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {ReviewPlaybookScheduleFindFirstOrThrowArgs} args - Arguments to find a ReviewPlaybookSchedule
+     * @example
+     * // Get one ReviewPlaybookSchedule
+     * const reviewPlaybookSchedule = await prisma.reviewPlaybookSchedule.findFirstOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirstOrThrow<T extends ReviewPlaybookScheduleFindFirstOrThrowArgs>(args?: SelectSubset<T, ReviewPlaybookScheduleFindFirstOrThrowArgs<ExtArgs>>): Prisma__ReviewPlaybookScheduleClient<$Result.GetResult<Prisma.$ReviewPlaybookSchedulePayload<ExtArgs>, T, "findFirstOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find zero or more ReviewPlaybookSchedules that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {ReviewPlaybookScheduleFindManyArgs} args - Arguments to filter and select certain fields only.
+     * @example
+     * // Get all ReviewPlaybookSchedules
+     * const reviewPlaybookSchedules = await prisma.reviewPlaybookSchedule.findMany()
+     * 
+     * // Get first 10 ReviewPlaybookSchedules
+     * const reviewPlaybookSchedules = await prisma.reviewPlaybookSchedule.findMany({ take: 10 })
+     * 
+     * // Only select the `id`
+     * const reviewPlaybookScheduleWithIdOnly = await prisma.reviewPlaybookSchedule.findMany({ select: { id: true } })
+     * 
+     */
+    findMany<T extends ReviewPlaybookScheduleFindManyArgs>(args?: SelectSubset<T, ReviewPlaybookScheduleFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$ReviewPlaybookSchedulePayload<ExtArgs>, T, "findMany", GlobalOmitOptions>>
+
+    /**
+     * Create a ReviewPlaybookSchedule.
+     * @param {ReviewPlaybookScheduleCreateArgs} args - Arguments to create a ReviewPlaybookSchedule.
+     * @example
+     * // Create one ReviewPlaybookSchedule
+     * const ReviewPlaybookSchedule = await prisma.reviewPlaybookSchedule.create({
+     *   data: {
+     *     // ... data to create a ReviewPlaybookSchedule
+     *   }
+     * })
+     * 
+     */
+    create<T extends ReviewPlaybookScheduleCreateArgs>(args: SelectSubset<T, ReviewPlaybookScheduleCreateArgs<ExtArgs>>): Prisma__ReviewPlaybookScheduleClient<$Result.GetResult<Prisma.$ReviewPlaybookSchedulePayload<ExtArgs>, T, "create", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Create many ReviewPlaybookSchedules.
+     * @param {ReviewPlaybookScheduleCreateManyArgs} args - Arguments to create many ReviewPlaybookSchedules.
+     * @example
+     * // Create many ReviewPlaybookSchedules
+     * const reviewPlaybookSchedule = await prisma.reviewPlaybookSchedule.createMany({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     *     
+     */
+    createMany<T extends ReviewPlaybookScheduleCreateManyArgs>(args?: SelectSubset<T, ReviewPlaybookScheduleCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Create many ReviewPlaybookSchedules and returns the data saved in the database.
+     * @param {ReviewPlaybookScheduleCreateManyAndReturnArgs} args - Arguments to create many ReviewPlaybookSchedules.
+     * @example
+     * // Create many ReviewPlaybookSchedules
+     * const reviewPlaybookSchedule = await prisma.reviewPlaybookSchedule.createManyAndReturn({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Create many ReviewPlaybookSchedules and only return the `id`
+     * const reviewPlaybookScheduleWithIdOnly = await prisma.reviewPlaybookSchedule.createManyAndReturn({
+     *   select: { id: true },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    createManyAndReturn<T extends ReviewPlaybookScheduleCreateManyAndReturnArgs>(args?: SelectSubset<T, ReviewPlaybookScheduleCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$ReviewPlaybookSchedulePayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Delete a ReviewPlaybookSchedule.
+     * @param {ReviewPlaybookScheduleDeleteArgs} args - Arguments to delete one ReviewPlaybookSchedule.
+     * @example
+     * // Delete one ReviewPlaybookSchedule
+     * const ReviewPlaybookSchedule = await prisma.reviewPlaybookSchedule.delete({
+     *   where: {
+     *     // ... filter to delete one ReviewPlaybookSchedule
+     *   }
+     * })
+     * 
+     */
+    delete<T extends ReviewPlaybookScheduleDeleteArgs>(args: SelectSubset<T, ReviewPlaybookScheduleDeleteArgs<ExtArgs>>): Prisma__ReviewPlaybookScheduleClient<$Result.GetResult<Prisma.$ReviewPlaybookSchedulePayload<ExtArgs>, T, "delete", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Update one ReviewPlaybookSchedule.
+     * @param {ReviewPlaybookScheduleUpdateArgs} args - Arguments to update one ReviewPlaybookSchedule.
+     * @example
+     * // Update one ReviewPlaybookSchedule
+     * const reviewPlaybookSchedule = await prisma.reviewPlaybookSchedule.update({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    update<T extends ReviewPlaybookScheduleUpdateArgs>(args: SelectSubset<T, ReviewPlaybookScheduleUpdateArgs<ExtArgs>>): Prisma__ReviewPlaybookScheduleClient<$Result.GetResult<Prisma.$ReviewPlaybookSchedulePayload<ExtArgs>, T, "update", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Delete zero or more ReviewPlaybookSchedules.
+     * @param {ReviewPlaybookScheduleDeleteManyArgs} args - Arguments to filter ReviewPlaybookSchedules to delete.
+     * @example
+     * // Delete a few ReviewPlaybookSchedules
+     * const { count } = await prisma.reviewPlaybookSchedule.deleteMany({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     * 
+     */
+    deleteMany<T extends ReviewPlaybookScheduleDeleteManyArgs>(args?: SelectSubset<T, ReviewPlaybookScheduleDeleteManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more ReviewPlaybookSchedules.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {ReviewPlaybookScheduleUpdateManyArgs} args - Arguments to update one or more rows.
+     * @example
+     * // Update many ReviewPlaybookSchedules
+     * const reviewPlaybookSchedule = await prisma.reviewPlaybookSchedule.updateMany({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    updateMany<T extends ReviewPlaybookScheduleUpdateManyArgs>(args: SelectSubset<T, ReviewPlaybookScheduleUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more ReviewPlaybookSchedules and returns the data updated in the database.
+     * @param {ReviewPlaybookScheduleUpdateManyAndReturnArgs} args - Arguments to update many ReviewPlaybookSchedules.
+     * @example
+     * // Update many ReviewPlaybookSchedules
+     * const reviewPlaybookSchedule = await prisma.reviewPlaybookSchedule.updateManyAndReturn({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Update zero or more ReviewPlaybookSchedules and only return the `id`
+     * const reviewPlaybookScheduleWithIdOnly = await prisma.reviewPlaybookSchedule.updateManyAndReturn({
+     *   select: { id: true },
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    updateManyAndReturn<T extends ReviewPlaybookScheduleUpdateManyAndReturnArgs>(args: SelectSubset<T, ReviewPlaybookScheduleUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$ReviewPlaybookSchedulePayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Create or update one ReviewPlaybookSchedule.
+     * @param {ReviewPlaybookScheduleUpsertArgs} args - Arguments to update or create a ReviewPlaybookSchedule.
+     * @example
+     * // Update or create a ReviewPlaybookSchedule
+     * const reviewPlaybookSchedule = await prisma.reviewPlaybookSchedule.upsert({
+     *   create: {
+     *     // ... data to create a ReviewPlaybookSchedule
+     *   },
+     *   update: {
+     *     // ... in case it already exists, update
+     *   },
+     *   where: {
+     *     // ... the filter for the ReviewPlaybookSchedule we want to update
+     *   }
+     * })
+     */
+    upsert<T extends ReviewPlaybookScheduleUpsertArgs>(args: SelectSubset<T, ReviewPlaybookScheduleUpsertArgs<ExtArgs>>): Prisma__ReviewPlaybookScheduleClient<$Result.GetResult<Prisma.$ReviewPlaybookSchedulePayload<ExtArgs>, T, "upsert", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+
+    /**
+     * Count the number of ReviewPlaybookSchedules.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {ReviewPlaybookScheduleCountArgs} args - Arguments to filter ReviewPlaybookSchedules to count.
+     * @example
+     * // Count the number of ReviewPlaybookSchedules
+     * const count = await prisma.reviewPlaybookSchedule.count({
+     *   where: {
+     *     // ... the filter for the ReviewPlaybookSchedules we want to count
+     *   }
+     * })
+    **/
+    count<T extends ReviewPlaybookScheduleCountArgs>(
+      args?: Subset<T, ReviewPlaybookScheduleCountArgs>,
+    ): Prisma.PrismaPromise<
+      T extends $Utils.Record<'select', any>
+        ? T['select'] extends true
+          ? number
+          : GetScalarType<T['select'], ReviewPlaybookScheduleCountAggregateOutputType>
+        : number
+    >
+
+    /**
+     * Allows you to perform aggregations operations on a ReviewPlaybookSchedule.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {ReviewPlaybookScheduleAggregateArgs} args - Select which aggregations you would like to apply and on what fields.
+     * @example
+     * // Ordered by age ascending
+     * // Where email contains prisma.io
+     * // Limited to the 10 users
+     * const aggregations = await prisma.user.aggregate({
+     *   _avg: {
+     *     age: true,
+     *   },
+     *   where: {
+     *     email: {
+     *       contains: "prisma.io",
+     *     },
+     *   },
+     *   orderBy: {
+     *     age: "asc",
+     *   },
+     *   take: 10,
+     * })
+    **/
+    aggregate<T extends ReviewPlaybookScheduleAggregateArgs>(args: Subset<T, ReviewPlaybookScheduleAggregateArgs>): Prisma.PrismaPromise<GetReviewPlaybookScheduleAggregateType<T>>
+
+    /**
+     * Group by ReviewPlaybookSchedule.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {ReviewPlaybookScheduleGroupByArgs} args - Group by arguments.
+     * @example
+     * // Group by city, order by createdAt, get count
+     * const result = await prisma.user.groupBy({
+     *   by: ['city', 'createdAt'],
+     *   orderBy: {
+     *     createdAt: true
+     *   },
+     *   _count: {
+     *     _all: true
+     *   },
+     * })
+     * 
+    **/
+    groupBy<
+      T extends ReviewPlaybookScheduleGroupByArgs,
+      HasSelectOrTake extends Or<
+        Extends<'skip', Keys<T>>,
+        Extends<'take', Keys<T>>
+      >,
+      OrderByArg extends True extends HasSelectOrTake
+        ? { orderBy: ReviewPlaybookScheduleGroupByArgs['orderBy'] }
+        : { orderBy?: ReviewPlaybookScheduleGroupByArgs['orderBy'] },
+      OrderFields extends ExcludeUnderscoreKeys<Keys<MaybeTupleToUnion<T['orderBy']>>>,
+      ByFields extends MaybeTupleToUnion<T['by']>,
+      ByValid extends Has<ByFields, OrderFields>,
+      HavingFields extends GetHavingFields<T['having']>,
+      HavingValid extends Has<ByFields, HavingFields>,
+      ByEmpty extends T['by'] extends never[] ? True : False,
+      InputErrors extends ByEmpty extends True
+      ? `Error: "by" must not be empty.`
+      : HavingValid extends False
+      ? {
+          [P in HavingFields]: P extends ByFields
+            ? never
+            : P extends string
+            ? `Error: Field "${P}" used in "having" needs to be provided in "by".`
+            : [
+                Error,
+                'Field ',
+                P,
+                ` in "having" needs to be provided in "by"`,
+              ]
+        }[HavingFields]
+      : 'take' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "take", you also need to provide "orderBy"'
+      : 'skip' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "skip", you also need to provide "orderBy"'
+      : ByValid extends True
+      ? {}
+      : {
+          [P in OrderFields]: P extends ByFields
+            ? never
+            : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+        }[OrderFields]
+    >(args: SubsetIntersection<T, ReviewPlaybookScheduleGroupByArgs, OrderByArg> & InputErrors): {} extends InputErrors ? GetReviewPlaybookScheduleGroupByPayload<T> : Prisma.PrismaPromise<InputErrors>
+  /**
+   * Fields of the ReviewPlaybookSchedule model
+   */
+  readonly fields: ReviewPlaybookScheduleFieldRefs;
+  }
+
+  /**
+   * The delegate class that acts as a "Promise-like" for ReviewPlaybookSchedule.
+   * Why is this prefixed with `Prisma__`?
+   * Because we want to prevent naming conflicts as mentioned in
+   * https://github.com/prisma/prisma-client-js/issues/707
+   */
+  export interface Prisma__ReviewPlaybookScheduleClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
+    readonly [Symbol.toStringTag]: "PrismaPromise"
+    firmProfile<T extends FirmProfileDefaultArgs<ExtArgs> = {}>(args?: Subset<T, FirmProfileDefaultArgs<ExtArgs>>): Prisma__FirmProfileClient<$Result.GetResult<Prisma.$FirmProfilePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+    /**
+     * Attaches callbacks for the resolution and/or rejection of the Promise.
+     * @param onfulfilled The callback to execute when the Promise is resolved.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of which ever callback is executed.
+     */
+    then<TResult1 = T, TResult2 = never>(onfulfilled?: ((value: T) => TResult1 | PromiseLike<TResult1>) | undefined | null, onrejected?: ((reason: any) => TResult2 | PromiseLike<TResult2>) | undefined | null): $Utils.JsPromise<TResult1 | TResult2>
+    /**
+     * Attaches a callback for only the rejection of the Promise.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of the callback.
+     */
+    catch<TResult = never>(onrejected?: ((reason: any) => TResult | PromiseLike<TResult>) | undefined | null): $Utils.JsPromise<T | TResult>
+    /**
+     * Attaches a callback that is invoked when the Promise is settled (fulfilled or rejected). The
+     * resolved value cannot be modified from the callback.
+     * @param onfinally The callback to execute when the Promise is settled (fulfilled or rejected).
+     * @returns A Promise for the completion of the callback.
+     */
+    finally(onfinally?: (() => void) | undefined | null): $Utils.JsPromise<T>
+  }
+
+
+
+
+  /**
+   * Fields of the ReviewPlaybookSchedule model
+   */
+  interface ReviewPlaybookScheduleFieldRefs {
+    readonly id: FieldRef<"ReviewPlaybookSchedule", 'String'>
+    readonly firmProfileId: FieldRef<"ReviewPlaybookSchedule", 'String'>
+    readonly workspaceId: FieldRef<"ReviewPlaybookSchedule", 'String'>
+    readonly cadence: FieldRef<"ReviewPlaybookSchedule", 'ReviewPlaybookCadence'>
+    readonly timezone: FieldRef<"ReviewPlaybookSchedule", 'String'>
+    readonly reviewerUserIds: FieldRef<"ReviewPlaybookSchedule", 'String[]'>
+    readonly notes: FieldRef<"ReviewPlaybookSchedule", 'String'>
+    readonly preferScheduledReview: FieldRef<"ReviewPlaybookSchedule", 'Boolean'>
+    readonly createdAt: FieldRef<"ReviewPlaybookSchedule", 'DateTime'>
+    readonly updatedAt: FieldRef<"ReviewPlaybookSchedule", 'DateTime'>
+    readonly deletedAt: FieldRef<"ReviewPlaybookSchedule", 'DateTime'>
+  }
+    
+
+  // Custom InputTypes
+  /**
+   * ReviewPlaybookSchedule findUnique
+   */
+  export type ReviewPlaybookScheduleFindUniqueArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ReviewPlaybookSchedule
+     */
+    select?: ReviewPlaybookScheduleSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the ReviewPlaybookSchedule
+     */
+    omit?: ReviewPlaybookScheduleOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: ReviewPlaybookScheduleInclude<ExtArgs> | null
+    /**
+     * Filter, which ReviewPlaybookSchedule to fetch.
+     */
+    where: ReviewPlaybookScheduleWhereUniqueInput
+  }
+
+  /**
+   * ReviewPlaybookSchedule findUniqueOrThrow
+   */
+  export type ReviewPlaybookScheduleFindUniqueOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ReviewPlaybookSchedule
+     */
+    select?: ReviewPlaybookScheduleSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the ReviewPlaybookSchedule
+     */
+    omit?: ReviewPlaybookScheduleOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: ReviewPlaybookScheduleInclude<ExtArgs> | null
+    /**
+     * Filter, which ReviewPlaybookSchedule to fetch.
+     */
+    where: ReviewPlaybookScheduleWhereUniqueInput
+  }
+
+  /**
+   * ReviewPlaybookSchedule findFirst
+   */
+  export type ReviewPlaybookScheduleFindFirstArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ReviewPlaybookSchedule
+     */
+    select?: ReviewPlaybookScheduleSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the ReviewPlaybookSchedule
+     */
+    omit?: ReviewPlaybookScheduleOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: ReviewPlaybookScheduleInclude<ExtArgs> | null
+    /**
+     * Filter, which ReviewPlaybookSchedule to fetch.
+     */
+    where?: ReviewPlaybookScheduleWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of ReviewPlaybookSchedules to fetch.
+     */
+    orderBy?: ReviewPlaybookScheduleOrderByWithRelationInput | ReviewPlaybookScheduleOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for ReviewPlaybookSchedules.
+     */
+    cursor?: ReviewPlaybookScheduleWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` ReviewPlaybookSchedules from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` ReviewPlaybookSchedules.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of ReviewPlaybookSchedules.
+     */
+    distinct?: ReviewPlaybookScheduleScalarFieldEnum | ReviewPlaybookScheduleScalarFieldEnum[]
+  }
+
+  /**
+   * ReviewPlaybookSchedule findFirstOrThrow
+   */
+  export type ReviewPlaybookScheduleFindFirstOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ReviewPlaybookSchedule
+     */
+    select?: ReviewPlaybookScheduleSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the ReviewPlaybookSchedule
+     */
+    omit?: ReviewPlaybookScheduleOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: ReviewPlaybookScheduleInclude<ExtArgs> | null
+    /**
+     * Filter, which ReviewPlaybookSchedule to fetch.
+     */
+    where?: ReviewPlaybookScheduleWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of ReviewPlaybookSchedules to fetch.
+     */
+    orderBy?: ReviewPlaybookScheduleOrderByWithRelationInput | ReviewPlaybookScheduleOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for ReviewPlaybookSchedules.
+     */
+    cursor?: ReviewPlaybookScheduleWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` ReviewPlaybookSchedules from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` ReviewPlaybookSchedules.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of ReviewPlaybookSchedules.
+     */
+    distinct?: ReviewPlaybookScheduleScalarFieldEnum | ReviewPlaybookScheduleScalarFieldEnum[]
+  }
+
+  /**
+   * ReviewPlaybookSchedule findMany
+   */
+  export type ReviewPlaybookScheduleFindManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ReviewPlaybookSchedule
+     */
+    select?: ReviewPlaybookScheduleSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the ReviewPlaybookSchedule
+     */
+    omit?: ReviewPlaybookScheduleOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: ReviewPlaybookScheduleInclude<ExtArgs> | null
+    /**
+     * Filter, which ReviewPlaybookSchedules to fetch.
+     */
+    where?: ReviewPlaybookScheduleWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of ReviewPlaybookSchedules to fetch.
+     */
+    orderBy?: ReviewPlaybookScheduleOrderByWithRelationInput | ReviewPlaybookScheduleOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for listing ReviewPlaybookSchedules.
+     */
+    cursor?: ReviewPlaybookScheduleWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` ReviewPlaybookSchedules from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` ReviewPlaybookSchedules.
+     */
+    skip?: number
+    distinct?: ReviewPlaybookScheduleScalarFieldEnum | ReviewPlaybookScheduleScalarFieldEnum[]
+  }
+
+  /**
+   * ReviewPlaybookSchedule create
+   */
+  export type ReviewPlaybookScheduleCreateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ReviewPlaybookSchedule
+     */
+    select?: ReviewPlaybookScheduleSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the ReviewPlaybookSchedule
+     */
+    omit?: ReviewPlaybookScheduleOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: ReviewPlaybookScheduleInclude<ExtArgs> | null
+    /**
+     * The data needed to create a ReviewPlaybookSchedule.
+     */
+    data: XOR<ReviewPlaybookScheduleCreateInput, ReviewPlaybookScheduleUncheckedCreateInput>
+  }
+
+  /**
+   * ReviewPlaybookSchedule createMany
+   */
+  export type ReviewPlaybookScheduleCreateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to create many ReviewPlaybookSchedules.
+     */
+    data: ReviewPlaybookScheduleCreateManyInput | ReviewPlaybookScheduleCreateManyInput[]
+    skipDuplicates?: boolean
+  }
+
+  /**
+   * ReviewPlaybookSchedule createManyAndReturn
+   */
+  export type ReviewPlaybookScheduleCreateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ReviewPlaybookSchedule
+     */
+    select?: ReviewPlaybookScheduleSelectCreateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the ReviewPlaybookSchedule
+     */
+    omit?: ReviewPlaybookScheduleOmit<ExtArgs> | null
+    /**
+     * The data used to create many ReviewPlaybookSchedules.
+     */
+    data: ReviewPlaybookScheduleCreateManyInput | ReviewPlaybookScheduleCreateManyInput[]
+    skipDuplicates?: boolean
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: ReviewPlaybookScheduleIncludeCreateManyAndReturn<ExtArgs> | null
+  }
+
+  /**
+   * ReviewPlaybookSchedule update
+   */
+  export type ReviewPlaybookScheduleUpdateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ReviewPlaybookSchedule
+     */
+    select?: ReviewPlaybookScheduleSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the ReviewPlaybookSchedule
+     */
+    omit?: ReviewPlaybookScheduleOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: ReviewPlaybookScheduleInclude<ExtArgs> | null
+    /**
+     * The data needed to update a ReviewPlaybookSchedule.
+     */
+    data: XOR<ReviewPlaybookScheduleUpdateInput, ReviewPlaybookScheduleUncheckedUpdateInput>
+    /**
+     * Choose, which ReviewPlaybookSchedule to update.
+     */
+    where: ReviewPlaybookScheduleWhereUniqueInput
+  }
+
+  /**
+   * ReviewPlaybookSchedule updateMany
+   */
+  export type ReviewPlaybookScheduleUpdateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to update ReviewPlaybookSchedules.
+     */
+    data: XOR<ReviewPlaybookScheduleUpdateManyMutationInput, ReviewPlaybookScheduleUncheckedUpdateManyInput>
+    /**
+     * Filter which ReviewPlaybookSchedules to update
+     */
+    where?: ReviewPlaybookScheduleWhereInput
+    /**
+     * Limit how many ReviewPlaybookSchedules to update.
+     */
+    limit?: number
+  }
+
+  /**
+   * ReviewPlaybookSchedule updateManyAndReturn
+   */
+  export type ReviewPlaybookScheduleUpdateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ReviewPlaybookSchedule
+     */
+    select?: ReviewPlaybookScheduleSelectUpdateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the ReviewPlaybookSchedule
+     */
+    omit?: ReviewPlaybookScheduleOmit<ExtArgs> | null
+    /**
+     * The data used to update ReviewPlaybookSchedules.
+     */
+    data: XOR<ReviewPlaybookScheduleUpdateManyMutationInput, ReviewPlaybookScheduleUncheckedUpdateManyInput>
+    /**
+     * Filter which ReviewPlaybookSchedules to update
+     */
+    where?: ReviewPlaybookScheduleWhereInput
+    /**
+     * Limit how many ReviewPlaybookSchedules to update.
+     */
+    limit?: number
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: ReviewPlaybookScheduleIncludeUpdateManyAndReturn<ExtArgs> | null
+  }
+
+  /**
+   * ReviewPlaybookSchedule upsert
+   */
+  export type ReviewPlaybookScheduleUpsertArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ReviewPlaybookSchedule
+     */
+    select?: ReviewPlaybookScheduleSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the ReviewPlaybookSchedule
+     */
+    omit?: ReviewPlaybookScheduleOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: ReviewPlaybookScheduleInclude<ExtArgs> | null
+    /**
+     * The filter to search for the ReviewPlaybookSchedule to update in case it exists.
+     */
+    where: ReviewPlaybookScheduleWhereUniqueInput
+    /**
+     * In case the ReviewPlaybookSchedule found by the `where` argument doesn't exist, create a new ReviewPlaybookSchedule with this data.
+     */
+    create: XOR<ReviewPlaybookScheduleCreateInput, ReviewPlaybookScheduleUncheckedCreateInput>
+    /**
+     * In case the ReviewPlaybookSchedule was found with the provided `where` argument, update it with this data.
+     */
+    update: XOR<ReviewPlaybookScheduleUpdateInput, ReviewPlaybookScheduleUncheckedUpdateInput>
+  }
+
+  /**
+   * ReviewPlaybookSchedule delete
+   */
+  export type ReviewPlaybookScheduleDeleteArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ReviewPlaybookSchedule
+     */
+    select?: ReviewPlaybookScheduleSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the ReviewPlaybookSchedule
+     */
+    omit?: ReviewPlaybookScheduleOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: ReviewPlaybookScheduleInclude<ExtArgs> | null
+    /**
+     * Filter which ReviewPlaybookSchedule to delete.
+     */
+    where: ReviewPlaybookScheduleWhereUniqueInput
+  }
+
+  /**
+   * ReviewPlaybookSchedule deleteMany
+   */
+  export type ReviewPlaybookScheduleDeleteManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which ReviewPlaybookSchedules to delete
+     */
+    where?: ReviewPlaybookScheduleWhereInput
+    /**
+     * Limit how many ReviewPlaybookSchedules to delete.
+     */
+    limit?: number
+  }
+
+  /**
+   * ReviewPlaybookSchedule without action
+   */
+  export type ReviewPlaybookScheduleDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ReviewPlaybookSchedule
+     */
+    select?: ReviewPlaybookScheduleSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the ReviewPlaybookSchedule
+     */
+    omit?: ReviewPlaybookScheduleOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: ReviewPlaybookScheduleInclude<ExtArgs> | null
   }
 
 
@@ -36491,6 +37954,7 @@ export namespace Prisma {
     slug: number
     status: number
     suppressionEvidence: number
+    controlConfig: number
     advItemRef: number
     advPage: number
     description: number
@@ -36540,6 +38004,7 @@ export namespace Prisma {
     slug?: true
     status?: true
     suppressionEvidence?: true
+    controlConfig?: true
     advItemRef?: true
     advPage?: true
     description?: true
@@ -36640,6 +38105,7 @@ export namespace Prisma {
     slug: string
     status: $Enums.DisclosureCategoryStatus
     suppressionEvidence: string | null
+    controlConfig: JsonValue | null
     advItemRef: string | null
     advPage: number | null
     description: string | null
@@ -36672,6 +38138,7 @@ export namespace Prisma {
     slug?: boolean
     status?: boolean
     suppressionEvidence?: boolean
+    controlConfig?: boolean
     advItemRef?: boolean
     advPage?: boolean
     description?: boolean
@@ -36686,6 +38153,7 @@ export namespace Prisma {
     slug?: boolean
     status?: boolean
     suppressionEvidence?: boolean
+    controlConfig?: boolean
     advItemRef?: boolean
     advPage?: boolean
     description?: boolean
@@ -36700,6 +38168,7 @@ export namespace Prisma {
     slug?: boolean
     status?: boolean
     suppressionEvidence?: boolean
+    controlConfig?: boolean
     advItemRef?: boolean
     advPage?: boolean
     description?: boolean
@@ -36714,6 +38183,7 @@ export namespace Prisma {
     slug?: boolean
     status?: boolean
     suppressionEvidence?: boolean
+    controlConfig?: boolean
     advItemRef?: boolean
     advPage?: boolean
     description?: boolean
@@ -36721,7 +38191,7 @@ export namespace Prisma {
     updatedAt?: boolean
   }
 
-  export type DisclosureCategoryOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "firmProfileId" | "slug" | "status" | "suppressionEvidence" | "advItemRef" | "advPage" | "description" | "createdAt" | "updatedAt", ExtArgs["result"]["disclosureCategory"]>
+  export type DisclosureCategoryOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "firmProfileId" | "slug" | "status" | "suppressionEvidence" | "controlConfig" | "advItemRef" | "advPage" | "description" | "createdAt" | "updatedAt", ExtArgs["result"]["disclosureCategory"]>
   export type DisclosureCategoryInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     firmProfile?: boolean | FirmProfileDefaultArgs<ExtArgs>
   }
@@ -36743,6 +38213,10 @@ export namespace Prisma {
       slug: string
       status: $Enums.DisclosureCategoryStatus
       suppressionEvidence: string | null
+      /**
+       * Versioned contextual review instructions; changes require profile reapproval.
+       */
+      controlConfig: Prisma.JsonValue | null
       advItemRef: string | null
       advPage: number | null
       description: string | null
@@ -37177,6 +38651,7 @@ export namespace Prisma {
     readonly slug: FieldRef<"DisclosureCategory", 'String'>
     readonly status: FieldRef<"DisclosureCategory", 'DisclosureCategoryStatus'>
     readonly suppressionEvidence: FieldRef<"DisclosureCategory", 'String'>
+    readonly controlConfig: FieldRef<"DisclosureCategory", 'Json'>
     readonly advItemRef: FieldRef<"DisclosureCategory", 'String'>
     readonly advPage: FieldRef<"DisclosureCategory", 'Int'>
     readonly description: FieldRef<"DisclosureCategory", 'String'>
@@ -38738,8 +40213,18 @@ export namespace Prisma {
 
   export type AggregateFirmProfileVersion = {
     _count: FirmProfileVersionCountAggregateOutputType | null
+    _avg: FirmProfileVersionAvgAggregateOutputType | null
+    _sum: FirmProfileVersionSumAggregateOutputType | null
     _min: FirmProfileVersionMinAggregateOutputType | null
     _max: FirmProfileVersionMaxAggregateOutputType | null
+  }
+
+  export type FirmProfileVersionAvgAggregateOutputType = {
+    versionNumber: number | null
+  }
+
+  export type FirmProfileVersionSumAggregateOutputType = {
+    versionNumber: number | null
   }
 
   export type FirmProfileVersionMinAggregateOutputType = {
@@ -38747,6 +40232,9 @@ export namespace Prisma {
     firmProfileId: string | null
     workspaceId: string | null
     versionType: $Enums.FirmProfileVersionType | null
+    versionNumber: number | null
+    changeRationale: string | null
+    supersededAt: Date | null
     approvedByUserId: string | null
     approvedAt: Date | null
   }
@@ -38756,6 +40244,9 @@ export namespace Prisma {
     firmProfileId: string | null
     workspaceId: string | null
     versionType: $Enums.FirmProfileVersionType | null
+    versionNumber: number | null
+    changeRationale: string | null
+    supersededAt: Date | null
     approvedByUserId: string | null
     approvedAt: Date | null
   }
@@ -38765,6 +40256,9 @@ export namespace Prisma {
     firmProfileId: number
     workspaceId: number
     versionType: number
+    versionNumber: number
+    changeRationale: number
+    supersededAt: number
     approvedByUserId: number
     approvedAt: number
     snapshot: number
@@ -38772,11 +40266,22 @@ export namespace Prisma {
   }
 
 
+  export type FirmProfileVersionAvgAggregateInputType = {
+    versionNumber?: true
+  }
+
+  export type FirmProfileVersionSumAggregateInputType = {
+    versionNumber?: true
+  }
+
   export type FirmProfileVersionMinAggregateInputType = {
     id?: true
     firmProfileId?: true
     workspaceId?: true
     versionType?: true
+    versionNumber?: true
+    changeRationale?: true
+    supersededAt?: true
     approvedByUserId?: true
     approvedAt?: true
   }
@@ -38786,6 +40291,9 @@ export namespace Prisma {
     firmProfileId?: true
     workspaceId?: true
     versionType?: true
+    versionNumber?: true
+    changeRationale?: true
+    supersededAt?: true
     approvedByUserId?: true
     approvedAt?: true
   }
@@ -38795,6 +40303,9 @@ export namespace Prisma {
     firmProfileId?: true
     workspaceId?: true
     versionType?: true
+    versionNumber?: true
+    changeRationale?: true
+    supersededAt?: true
     approvedByUserId?: true
     approvedAt?: true
     snapshot?: true
@@ -38839,6 +40350,18 @@ export namespace Prisma {
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
      * 
+     * Select which fields to average
+    **/
+    _avg?: FirmProfileVersionAvgAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to sum
+    **/
+    _sum?: FirmProfileVersionSumAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
      * Select which fields to find the minimum value
     **/
     _min?: FirmProfileVersionMinAggregateInputType
@@ -38869,6 +40392,8 @@ export namespace Prisma {
     take?: number
     skip?: number
     _count?: FirmProfileVersionCountAggregateInputType | true
+    _avg?: FirmProfileVersionAvgAggregateInputType
+    _sum?: FirmProfileVersionSumAggregateInputType
     _min?: FirmProfileVersionMinAggregateInputType
     _max?: FirmProfileVersionMaxAggregateInputType
   }
@@ -38878,10 +40403,15 @@ export namespace Prisma {
     firmProfileId: string
     workspaceId: string
     versionType: $Enums.FirmProfileVersionType
+    versionNumber: number | null
+    changeRationale: string | null
+    supersededAt: Date | null
     approvedByUserId: string | null
     approvedAt: Date
     snapshot: JsonValue
     _count: FirmProfileVersionCountAggregateOutputType | null
+    _avg: FirmProfileVersionAvgAggregateOutputType | null
+    _sum: FirmProfileVersionSumAggregateOutputType | null
     _min: FirmProfileVersionMinAggregateOutputType | null
     _max: FirmProfileVersionMaxAggregateOutputType | null
   }
@@ -38905,6 +40435,9 @@ export namespace Prisma {
     firmProfileId?: boolean
     workspaceId?: boolean
     versionType?: boolean
+    versionNumber?: boolean
+    changeRationale?: boolean
+    supersededAt?: boolean
     approvedByUserId?: boolean
     approvedAt?: boolean
     snapshot?: boolean
@@ -38916,6 +40449,9 @@ export namespace Prisma {
     firmProfileId?: boolean
     workspaceId?: boolean
     versionType?: boolean
+    versionNumber?: boolean
+    changeRationale?: boolean
+    supersededAt?: boolean
     approvedByUserId?: boolean
     approvedAt?: boolean
     snapshot?: boolean
@@ -38927,6 +40463,9 @@ export namespace Prisma {
     firmProfileId?: boolean
     workspaceId?: boolean
     versionType?: boolean
+    versionNumber?: boolean
+    changeRationale?: boolean
+    supersededAt?: boolean
     approvedByUserId?: boolean
     approvedAt?: boolean
     snapshot?: boolean
@@ -38938,12 +40477,15 @@ export namespace Prisma {
     firmProfileId?: boolean
     workspaceId?: boolean
     versionType?: boolean
+    versionNumber?: boolean
+    changeRationale?: boolean
+    supersededAt?: boolean
     approvedByUserId?: boolean
     approvedAt?: boolean
     snapshot?: boolean
   }
 
-  export type FirmProfileVersionOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "firmProfileId" | "workspaceId" | "versionType" | "approvedByUserId" | "approvedAt" | "snapshot", ExtArgs["result"]["firmProfileVersion"]>
+  export type FirmProfileVersionOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "firmProfileId" | "workspaceId" | "versionType" | "versionNumber" | "changeRationale" | "supersededAt" | "approvedByUserId" | "approvedAt" | "snapshot", ExtArgs["result"]["firmProfileVersion"]>
   export type FirmProfileVersionInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     firmProfile?: boolean | FirmProfileDefaultArgs<ExtArgs>
   }
@@ -38964,6 +40506,12 @@ export namespace Prisma {
       firmProfileId: string
       workspaceId: string
       versionType: $Enums.FirmProfileVersionType
+      /**
+       * Published sequence number for APPROVED versions; null for INITIAL_SETUP.
+       */
+      versionNumber: number | null
+      changeRationale: string | null
+      supersededAt: Date | null
       approvedByUserId: string | null
       approvedAt: Date
       snapshot: Prisma.JsonValue
@@ -39395,6 +40943,9 @@ export namespace Prisma {
     readonly firmProfileId: FieldRef<"FirmProfileVersion", 'String'>
     readonly workspaceId: FieldRef<"FirmProfileVersion", 'String'>
     readonly versionType: FieldRef<"FirmProfileVersion", 'FirmProfileVersionType'>
+    readonly versionNumber: FieldRef<"FirmProfileVersion", 'Int'>
+    readonly changeRationale: FieldRef<"FirmProfileVersion", 'String'>
+    readonly supersededAt: FieldRef<"FirmProfileVersion", 'DateTime'>
     readonly approvedByUserId: FieldRef<"FirmProfileVersion", 'String'>
     readonly approvedAt: FieldRef<"FirmProfileVersion", 'DateTime'>
     readonly snapshot: FieldRef<"FirmProfileVersion", 'Json'>
@@ -59702,6 +61253,7 @@ export namespace Prisma {
     firmName: string | null
     role: string | null
     detailedReviewRequested: boolean | null
+    evidenceReviewRequestedAt: Date | null
     emailSentAt: Date | null
     createdAt: Date | null
     updatedAt: Date | null
@@ -59714,6 +61266,7 @@ export namespace Prisma {
     firmName: string | null
     role: string | null
     detailedReviewRequested: boolean | null
+    evidenceReviewRequestedAt: Date | null
     emailSentAt: Date | null
     createdAt: Date | null
     updatedAt: Date | null
@@ -59726,6 +61279,7 @@ export namespace Prisma {
     firmName: number
     role: number
     detailedReviewRequested: number
+    evidenceReviewRequestedAt: number
     emailSentAt: number
     createdAt: number
     updatedAt: number
@@ -59740,6 +61294,7 @@ export namespace Prisma {
     firmName?: true
     role?: true
     detailedReviewRequested?: true
+    evidenceReviewRequestedAt?: true
     emailSentAt?: true
     createdAt?: true
     updatedAt?: true
@@ -59752,6 +61307,7 @@ export namespace Prisma {
     firmName?: true
     role?: true
     detailedReviewRequested?: true
+    evidenceReviewRequestedAt?: true
     emailSentAt?: true
     createdAt?: true
     updatedAt?: true
@@ -59764,6 +61320,7 @@ export namespace Prisma {
     firmName?: true
     role?: true
     detailedReviewRequested?: true
+    evidenceReviewRequestedAt?: true
     emailSentAt?: true
     createdAt?: true
     updatedAt?: true
@@ -59849,6 +61406,7 @@ export namespace Prisma {
     firmName: string | null
     role: string | null
     detailedReviewRequested: boolean
+    evidenceReviewRequestedAt: Date | null
     emailSentAt: Date | null
     createdAt: Date
     updatedAt: Date
@@ -59878,6 +61436,7 @@ export namespace Prisma {
     firmName?: boolean
     role?: boolean
     detailedReviewRequested?: boolean
+    evidenceReviewRequestedAt?: boolean
     emailSentAt?: boolean
     createdAt?: boolean
     updatedAt?: boolean
@@ -59891,6 +61450,7 @@ export namespace Prisma {
     firmName?: boolean
     role?: boolean
     detailedReviewRequested?: boolean
+    evidenceReviewRequestedAt?: boolean
     emailSentAt?: boolean
     createdAt?: boolean
     updatedAt?: boolean
@@ -59904,6 +61464,7 @@ export namespace Prisma {
     firmName?: boolean
     role?: boolean
     detailedReviewRequested?: boolean
+    evidenceReviewRequestedAt?: boolean
     emailSentAt?: boolean
     createdAt?: boolean
     updatedAt?: boolean
@@ -59917,12 +61478,13 @@ export namespace Prisma {
     firmName?: boolean
     role?: boolean
     detailedReviewRequested?: boolean
+    evidenceReviewRequestedAt?: boolean
     emailSentAt?: boolean
     createdAt?: boolean
     updatedAt?: boolean
   }
 
-  export type StackAssessmentLeadOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "assessmentId" | "email" | "firmName" | "role" | "detailedReviewRequested" | "emailSentAt" | "createdAt" | "updatedAt", ExtArgs["result"]["stackAssessmentLead"]>
+  export type StackAssessmentLeadOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "assessmentId" | "email" | "firmName" | "role" | "detailedReviewRequested" | "evidenceReviewRequestedAt" | "emailSentAt" | "createdAt" | "updatedAt", ExtArgs["result"]["stackAssessmentLead"]>
   export type StackAssessmentLeadInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     assessment?: boolean | StackAssessmentDefaultArgs<ExtArgs>
   }
@@ -59945,6 +61507,7 @@ export namespace Prisma {
       firmName: string | null
       role: string | null
       detailedReviewRequested: boolean
+      evidenceReviewRequestedAt: Date | null
       emailSentAt: Date | null
       createdAt: Date
       updatedAt: Date
@@ -60378,6 +61941,7 @@ export namespace Prisma {
     readonly firmName: FieldRef<"StackAssessmentLead", 'String'>
     readonly role: FieldRef<"StackAssessmentLead", 'String'>
     readonly detailedReviewRequested: FieldRef<"StackAssessmentLead", 'Boolean'>
+    readonly evidenceReviewRequestedAt: FieldRef<"StackAssessmentLead", 'DateTime'>
     readonly emailSentAt: FieldRef<"StackAssessmentLead", 'DateTime'>
     readonly createdAt: FieldRef<"StackAssessmentLead", 'DateTime'>
     readonly updatedAt: FieldRef<"StackAssessmentLead", 'DateTime'>
@@ -61029,6 +62593,7 @@ export namespace Prisma {
     reviewDueAt: 'reviewDueAt',
     materiality: 'materiality',
     policyMappingCode: 'policyMappingCode',
+    playbookVersionId: 'playbookVersionId',
     createdAt: 'createdAt',
     updatedAt: 'updatedAt'
   };
@@ -61238,6 +62803,7 @@ export namespace Prisma {
     provider: 'provider',
     action: 'action',
     status: 'status',
+    externalId: 'externalId',
     attempts: 'attempts',
     errorMessage: 'errorMessage',
     createdAt: 'createdAt',
@@ -61258,9 +62824,20 @@ export namespace Prisma {
     advDocumentUrl: 'advDocumentUrl',
     advDocumentKey: 'advDocumentKey',
     riskFlags: 'riskFlags',
+    businessActivities: 'businessActivities',
+    registrationJurisdiction: 'registrationJurisdiction',
+    adviserRoles: 'adviserRoles',
+    compensationArrangements: 'compensationArrangements',
+    clientTypes: 'clientTypes',
+    interactionTypes: 'interactionTypes',
+    contextStatus: 'contextStatus',
+    contextVerifiedAt: 'contextVerifiedAt',
+    contextVerifiedByUserId: 'contextVerifiedByUserId',
+    contextNotes: 'contextNotes',
     setupCompletedAt: 'setupCompletedAt',
     approvedAt: 'approvedAt',
     approvedByUserId: 'approvedByUserId',
+    publishedVersionNumber: 'publishedVersionNumber',
     createdAt: 'createdAt',
     updatedAt: 'updatedAt',
     deletedAt: 'deletedAt'
@@ -61269,12 +62846,30 @@ export namespace Prisma {
   export type FirmProfileScalarFieldEnum = (typeof FirmProfileScalarFieldEnum)[keyof typeof FirmProfileScalarFieldEnum]
 
 
+  export const ReviewPlaybookScheduleScalarFieldEnum: {
+    id: 'id',
+    firmProfileId: 'firmProfileId',
+    workspaceId: 'workspaceId',
+    cadence: 'cadence',
+    timezone: 'timezone',
+    reviewerUserIds: 'reviewerUserIds',
+    notes: 'notes',
+    preferScheduledReview: 'preferScheduledReview',
+    createdAt: 'createdAt',
+    updatedAt: 'updatedAt',
+    deletedAt: 'deletedAt'
+  };
+
+  export type ReviewPlaybookScheduleScalarFieldEnum = (typeof ReviewPlaybookScheduleScalarFieldEnum)[keyof typeof ReviewPlaybookScheduleScalarFieldEnum]
+
+
   export const DisclosureCategoryScalarFieldEnum: {
     id: 'id',
     firmProfileId: 'firmProfileId',
     slug: 'slug',
     status: 'status',
     suppressionEvidence: 'suppressionEvidence',
+    controlConfig: 'controlConfig',
     advItemRef: 'advItemRef',
     advPage: 'advPage',
     description: 'description',
@@ -61307,6 +62902,9 @@ export namespace Prisma {
     firmProfileId: 'firmProfileId',
     workspaceId: 'workspaceId',
     versionType: 'versionType',
+    versionNumber: 'versionNumber',
+    changeRationale: 'changeRationale',
+    supersededAt: 'supersededAt',
     approvedByUserId: 'approvedByUserId',
     approvedAt: 'approvedAt',
     snapshot: 'snapshot'
@@ -61625,6 +63223,7 @@ export namespace Prisma {
     firmName: 'firmName',
     role: 'role',
     detailedReviewRequested: 'detailedReviewRequested',
+    evidenceReviewRequestedAt: 'evidenceReviewRequestedAt',
     emailSentAt: 'emailSentAt',
     createdAt: 'createdAt',
     updatedAt: 'updatedAt'
@@ -62166,6 +63765,34 @@ export namespace Prisma {
    * Reference to a field of type 'Decimal[]'
    */
   export type ListDecimalFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Decimal[]'>
+    
+
+
+  /**
+   * Reference to a field of type 'FirmContextStatus'
+   */
+  export type EnumFirmContextStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'FirmContextStatus'>
+    
+
+
+  /**
+   * Reference to a field of type 'FirmContextStatus[]'
+   */
+  export type ListEnumFirmContextStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'FirmContextStatus[]'>
+    
+
+
+  /**
+   * Reference to a field of type 'ReviewPlaybookCadence'
+   */
+  export type EnumReviewPlaybookCadenceFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'ReviewPlaybookCadence'>
+    
+
+
+  /**
+   * Reference to a field of type 'ReviewPlaybookCadence[]'
+   */
+  export type ListEnumReviewPlaybookCadenceFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'ReviewPlaybookCadence[]'>
     
 
 
@@ -63547,6 +65174,7 @@ export namespace Prisma {
     reviewDueAt?: DateTimeNullableFilter<"Flag"> | Date | string | null
     materiality?: EnumFindingMaterialityNullableFilter<"Flag"> | $Enums.FindingMateriality | null
     policyMappingCode?: StringNullableFilter<"Flag"> | string | null
+    playbookVersionId?: StringNullableFilter<"Flag"> | string | null
     createdAt?: DateTimeFilter<"Flag"> | Date | string
     updatedAt?: DateTimeFilter<"Flag"> | Date | string
     meeting?: XOR<MeetingNullableScalarRelationFilter, MeetingWhereInput> | null
@@ -63585,6 +65213,7 @@ export namespace Prisma {
     reviewDueAt?: SortOrderInput | SortOrder
     materiality?: SortOrderInput | SortOrder
     policyMappingCode?: SortOrderInput | SortOrder
+    playbookVersionId?: SortOrderInput | SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
     meeting?: MeetingOrderByWithRelationInput
@@ -63627,6 +65256,7 @@ export namespace Prisma {
     reviewDueAt?: DateTimeNullableFilter<"Flag"> | Date | string | null
     materiality?: EnumFindingMaterialityNullableFilter<"Flag"> | $Enums.FindingMateriality | null
     policyMappingCode?: StringNullableFilter<"Flag"> | string | null
+    playbookVersionId?: StringNullableFilter<"Flag"> | string | null
     createdAt?: DateTimeFilter<"Flag"> | Date | string
     updatedAt?: DateTimeFilter<"Flag"> | Date | string
     meeting?: XOR<MeetingNullableScalarRelationFilter, MeetingWhereInput> | null
@@ -63665,6 +65295,7 @@ export namespace Prisma {
     reviewDueAt?: SortOrderInput | SortOrder
     materiality?: SortOrderInput | SortOrder
     policyMappingCode?: SortOrderInput | SortOrder
+    playbookVersionId?: SortOrderInput | SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
     _count?: FlagCountOrderByAggregateInput
@@ -63703,6 +65334,7 @@ export namespace Prisma {
     reviewDueAt?: DateTimeNullableWithAggregatesFilter<"Flag"> | Date | string | null
     materiality?: EnumFindingMaterialityNullableWithAggregatesFilter<"Flag"> | $Enums.FindingMateriality | null
     policyMappingCode?: StringNullableWithAggregatesFilter<"Flag"> | string | null
+    playbookVersionId?: StringNullableWithAggregatesFilter<"Flag"> | string | null
     createdAt?: DateTimeWithAggregatesFilter<"Flag"> | Date | string
     updatedAt?: DateTimeWithAggregatesFilter<"Flag"> | Date | string
   }
@@ -64759,6 +66391,7 @@ export namespace Prisma {
     provider?: EnumIntegrationProviderFilter<"IntegrationSyncLog"> | $Enums.IntegrationProvider
     action?: StringFilter<"IntegrationSyncLog"> | string
     status?: StringFilter<"IntegrationSyncLog"> | string
+    externalId?: StringNullableFilter<"IntegrationSyncLog"> | string | null
     attempts?: IntFilter<"IntegrationSyncLog"> | number
     errorMessage?: StringNullableFilter<"IntegrationSyncLog"> | string | null
     createdAt?: DateTimeFilter<"IntegrationSyncLog"> | Date | string
@@ -64774,6 +66407,7 @@ export namespace Prisma {
     provider?: SortOrder
     action?: SortOrder
     status?: SortOrder
+    externalId?: SortOrderInput | SortOrder
     attempts?: SortOrder
     errorMessage?: SortOrderInput | SortOrder
     createdAt?: SortOrder
@@ -64792,6 +66426,7 @@ export namespace Prisma {
     provider?: EnumIntegrationProviderFilter<"IntegrationSyncLog"> | $Enums.IntegrationProvider
     action?: StringFilter<"IntegrationSyncLog"> | string
     status?: StringFilter<"IntegrationSyncLog"> | string
+    externalId?: StringNullableFilter<"IntegrationSyncLog"> | string | null
     attempts?: IntFilter<"IntegrationSyncLog"> | number
     errorMessage?: StringNullableFilter<"IntegrationSyncLog"> | string | null
     createdAt?: DateTimeFilter<"IntegrationSyncLog"> | Date | string
@@ -64807,6 +66442,7 @@ export namespace Prisma {
     provider?: SortOrder
     action?: SortOrder
     status?: SortOrder
+    externalId?: SortOrderInput | SortOrder
     attempts?: SortOrder
     errorMessage?: SortOrderInput | SortOrder
     createdAt?: SortOrder
@@ -64828,6 +66464,7 @@ export namespace Prisma {
     provider?: EnumIntegrationProviderWithAggregatesFilter<"IntegrationSyncLog"> | $Enums.IntegrationProvider
     action?: StringWithAggregatesFilter<"IntegrationSyncLog"> | string
     status?: StringWithAggregatesFilter<"IntegrationSyncLog"> | string
+    externalId?: StringNullableWithAggregatesFilter<"IntegrationSyncLog"> | string | null
     attempts?: IntWithAggregatesFilter<"IntegrationSyncLog"> | number
     errorMessage?: StringNullableWithAggregatesFilter<"IntegrationSyncLog"> | string | null
     createdAt?: DateTimeWithAggregatesFilter<"IntegrationSyncLog"> | Date | string
@@ -64848,9 +66485,20 @@ export namespace Prisma {
     advDocumentUrl?: StringNullableFilter<"FirmProfile"> | string | null
     advDocumentKey?: StringNullableFilter<"FirmProfile"> | string | null
     riskFlags?: StringNullableListFilter<"FirmProfile">
+    businessActivities?: StringNullableFilter<"FirmProfile"> | string | null
+    registrationJurisdiction?: StringNullableFilter<"FirmProfile"> | string | null
+    adviserRoles?: StringNullableFilter<"FirmProfile"> | string | null
+    compensationArrangements?: StringNullableFilter<"FirmProfile"> | string | null
+    clientTypes?: StringNullableFilter<"FirmProfile"> | string | null
+    interactionTypes?: StringNullableFilter<"FirmProfile"> | string | null
+    contextStatus?: EnumFirmContextStatusFilter<"FirmProfile"> | $Enums.FirmContextStatus
+    contextVerifiedAt?: DateTimeNullableFilter<"FirmProfile"> | Date | string | null
+    contextVerifiedByUserId?: StringNullableFilter<"FirmProfile"> | string | null
+    contextNotes?: StringNullableFilter<"FirmProfile"> | string | null
     setupCompletedAt?: DateTimeNullableFilter<"FirmProfile"> | Date | string | null
     approvedAt?: DateTimeNullableFilter<"FirmProfile"> | Date | string | null
     approvedByUserId?: StringNullableFilter<"FirmProfile"> | string | null
+    publishedVersionNumber?: IntFilter<"FirmProfile"> | number
     createdAt?: DateTimeFilter<"FirmProfile"> | Date | string
     updatedAt?: DateTimeFilter<"FirmProfile"> | Date | string
     deletedAt?: DateTimeNullableFilter<"FirmProfile"> | Date | string | null
@@ -64858,6 +66506,7 @@ export namespace Prisma {
     disclosureCategories?: DisclosureCategoryListRelationFilter
     suppressionLogs?: SuppressionLogEntryListRelationFilter
     versions?: FirmProfileVersionListRelationFilter
+    reviewSchedule?: XOR<ReviewPlaybookScheduleNullableScalarRelationFilter, ReviewPlaybookScheduleWhereInput> | null
   }
 
   export type FirmProfileOrderByWithRelationInput = {
@@ -64871,9 +66520,20 @@ export namespace Prisma {
     advDocumentUrl?: SortOrderInput | SortOrder
     advDocumentKey?: SortOrderInput | SortOrder
     riskFlags?: SortOrder
+    businessActivities?: SortOrderInput | SortOrder
+    registrationJurisdiction?: SortOrderInput | SortOrder
+    adviserRoles?: SortOrderInput | SortOrder
+    compensationArrangements?: SortOrderInput | SortOrder
+    clientTypes?: SortOrderInput | SortOrder
+    interactionTypes?: SortOrderInput | SortOrder
+    contextStatus?: SortOrder
+    contextVerifiedAt?: SortOrderInput | SortOrder
+    contextVerifiedByUserId?: SortOrderInput | SortOrder
+    contextNotes?: SortOrderInput | SortOrder
     setupCompletedAt?: SortOrderInput | SortOrder
     approvedAt?: SortOrderInput | SortOrder
     approvedByUserId?: SortOrderInput | SortOrder
+    publishedVersionNumber?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
     deletedAt?: SortOrderInput | SortOrder
@@ -64881,6 +66541,7 @@ export namespace Prisma {
     disclosureCategories?: DisclosureCategoryOrderByRelationAggregateInput
     suppressionLogs?: SuppressionLogEntryOrderByRelationAggregateInput
     versions?: FirmProfileVersionOrderByRelationAggregateInput
+    reviewSchedule?: ReviewPlaybookScheduleOrderByWithRelationInput
   }
 
   export type FirmProfileWhereUniqueInput = Prisma.AtLeast<{
@@ -64897,9 +66558,20 @@ export namespace Prisma {
     advDocumentUrl?: StringNullableFilter<"FirmProfile"> | string | null
     advDocumentKey?: StringNullableFilter<"FirmProfile"> | string | null
     riskFlags?: StringNullableListFilter<"FirmProfile">
+    businessActivities?: StringNullableFilter<"FirmProfile"> | string | null
+    registrationJurisdiction?: StringNullableFilter<"FirmProfile"> | string | null
+    adviserRoles?: StringNullableFilter<"FirmProfile"> | string | null
+    compensationArrangements?: StringNullableFilter<"FirmProfile"> | string | null
+    clientTypes?: StringNullableFilter<"FirmProfile"> | string | null
+    interactionTypes?: StringNullableFilter<"FirmProfile"> | string | null
+    contextStatus?: EnumFirmContextStatusFilter<"FirmProfile"> | $Enums.FirmContextStatus
+    contextVerifiedAt?: DateTimeNullableFilter<"FirmProfile"> | Date | string | null
+    contextVerifiedByUserId?: StringNullableFilter<"FirmProfile"> | string | null
+    contextNotes?: StringNullableFilter<"FirmProfile"> | string | null
     setupCompletedAt?: DateTimeNullableFilter<"FirmProfile"> | Date | string | null
     approvedAt?: DateTimeNullableFilter<"FirmProfile"> | Date | string | null
     approvedByUserId?: StringNullableFilter<"FirmProfile"> | string | null
+    publishedVersionNumber?: IntFilter<"FirmProfile"> | number
     createdAt?: DateTimeFilter<"FirmProfile"> | Date | string
     updatedAt?: DateTimeFilter<"FirmProfile"> | Date | string
     deletedAt?: DateTimeNullableFilter<"FirmProfile"> | Date | string | null
@@ -64907,6 +66579,7 @@ export namespace Prisma {
     disclosureCategories?: DisclosureCategoryListRelationFilter
     suppressionLogs?: SuppressionLogEntryListRelationFilter
     versions?: FirmProfileVersionListRelationFilter
+    reviewSchedule?: XOR<ReviewPlaybookScheduleNullableScalarRelationFilter, ReviewPlaybookScheduleWhereInput> | null
   }, "id" | "workspaceId">
 
   export type FirmProfileOrderByWithAggregationInput = {
@@ -64920,9 +66593,20 @@ export namespace Prisma {
     advDocumentUrl?: SortOrderInput | SortOrder
     advDocumentKey?: SortOrderInput | SortOrder
     riskFlags?: SortOrder
+    businessActivities?: SortOrderInput | SortOrder
+    registrationJurisdiction?: SortOrderInput | SortOrder
+    adviserRoles?: SortOrderInput | SortOrder
+    compensationArrangements?: SortOrderInput | SortOrder
+    clientTypes?: SortOrderInput | SortOrder
+    interactionTypes?: SortOrderInput | SortOrder
+    contextStatus?: SortOrder
+    contextVerifiedAt?: SortOrderInput | SortOrder
+    contextVerifiedByUserId?: SortOrderInput | SortOrder
+    contextNotes?: SortOrderInput | SortOrder
     setupCompletedAt?: SortOrderInput | SortOrder
     approvedAt?: SortOrderInput | SortOrder
     approvedByUserId?: SortOrderInput | SortOrder
+    publishedVersionNumber?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
     deletedAt?: SortOrderInput | SortOrder
@@ -64947,12 +66631,108 @@ export namespace Prisma {
     advDocumentUrl?: StringNullableWithAggregatesFilter<"FirmProfile"> | string | null
     advDocumentKey?: StringNullableWithAggregatesFilter<"FirmProfile"> | string | null
     riskFlags?: StringNullableListFilter<"FirmProfile">
+    businessActivities?: StringNullableWithAggregatesFilter<"FirmProfile"> | string | null
+    registrationJurisdiction?: StringNullableWithAggregatesFilter<"FirmProfile"> | string | null
+    adviserRoles?: StringNullableWithAggregatesFilter<"FirmProfile"> | string | null
+    compensationArrangements?: StringNullableWithAggregatesFilter<"FirmProfile"> | string | null
+    clientTypes?: StringNullableWithAggregatesFilter<"FirmProfile"> | string | null
+    interactionTypes?: StringNullableWithAggregatesFilter<"FirmProfile"> | string | null
+    contextStatus?: EnumFirmContextStatusWithAggregatesFilter<"FirmProfile"> | $Enums.FirmContextStatus
+    contextVerifiedAt?: DateTimeNullableWithAggregatesFilter<"FirmProfile"> | Date | string | null
+    contextVerifiedByUserId?: StringNullableWithAggregatesFilter<"FirmProfile"> | string | null
+    contextNotes?: StringNullableWithAggregatesFilter<"FirmProfile"> | string | null
     setupCompletedAt?: DateTimeNullableWithAggregatesFilter<"FirmProfile"> | Date | string | null
     approvedAt?: DateTimeNullableWithAggregatesFilter<"FirmProfile"> | Date | string | null
     approvedByUserId?: StringNullableWithAggregatesFilter<"FirmProfile"> | string | null
+    publishedVersionNumber?: IntWithAggregatesFilter<"FirmProfile"> | number
     createdAt?: DateTimeWithAggregatesFilter<"FirmProfile"> | Date | string
     updatedAt?: DateTimeWithAggregatesFilter<"FirmProfile"> | Date | string
     deletedAt?: DateTimeNullableWithAggregatesFilter<"FirmProfile"> | Date | string | null
+  }
+
+  export type ReviewPlaybookScheduleWhereInput = {
+    AND?: ReviewPlaybookScheduleWhereInput | ReviewPlaybookScheduleWhereInput[]
+    OR?: ReviewPlaybookScheduleWhereInput[]
+    NOT?: ReviewPlaybookScheduleWhereInput | ReviewPlaybookScheduleWhereInput[]
+    id?: StringFilter<"ReviewPlaybookSchedule"> | string
+    firmProfileId?: StringFilter<"ReviewPlaybookSchedule"> | string
+    workspaceId?: StringFilter<"ReviewPlaybookSchedule"> | string
+    cadence?: EnumReviewPlaybookCadenceFilter<"ReviewPlaybookSchedule"> | $Enums.ReviewPlaybookCadence
+    timezone?: StringFilter<"ReviewPlaybookSchedule"> | string
+    reviewerUserIds?: StringNullableListFilter<"ReviewPlaybookSchedule">
+    notes?: StringNullableFilter<"ReviewPlaybookSchedule"> | string | null
+    preferScheduledReview?: BoolFilter<"ReviewPlaybookSchedule"> | boolean
+    createdAt?: DateTimeFilter<"ReviewPlaybookSchedule"> | Date | string
+    updatedAt?: DateTimeFilter<"ReviewPlaybookSchedule"> | Date | string
+    deletedAt?: DateTimeNullableFilter<"ReviewPlaybookSchedule"> | Date | string | null
+    firmProfile?: XOR<FirmProfileScalarRelationFilter, FirmProfileWhereInput>
+  }
+
+  export type ReviewPlaybookScheduleOrderByWithRelationInput = {
+    id?: SortOrder
+    firmProfileId?: SortOrder
+    workspaceId?: SortOrder
+    cadence?: SortOrder
+    timezone?: SortOrder
+    reviewerUserIds?: SortOrder
+    notes?: SortOrderInput | SortOrder
+    preferScheduledReview?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+    deletedAt?: SortOrderInput | SortOrder
+    firmProfile?: FirmProfileOrderByWithRelationInput
+  }
+
+  export type ReviewPlaybookScheduleWhereUniqueInput = Prisma.AtLeast<{
+    id?: string
+    firmProfileId?: string
+    workspaceId?: string
+    AND?: ReviewPlaybookScheduleWhereInput | ReviewPlaybookScheduleWhereInput[]
+    OR?: ReviewPlaybookScheduleWhereInput[]
+    NOT?: ReviewPlaybookScheduleWhereInput | ReviewPlaybookScheduleWhereInput[]
+    cadence?: EnumReviewPlaybookCadenceFilter<"ReviewPlaybookSchedule"> | $Enums.ReviewPlaybookCadence
+    timezone?: StringFilter<"ReviewPlaybookSchedule"> | string
+    reviewerUserIds?: StringNullableListFilter<"ReviewPlaybookSchedule">
+    notes?: StringNullableFilter<"ReviewPlaybookSchedule"> | string | null
+    preferScheduledReview?: BoolFilter<"ReviewPlaybookSchedule"> | boolean
+    createdAt?: DateTimeFilter<"ReviewPlaybookSchedule"> | Date | string
+    updatedAt?: DateTimeFilter<"ReviewPlaybookSchedule"> | Date | string
+    deletedAt?: DateTimeNullableFilter<"ReviewPlaybookSchedule"> | Date | string | null
+    firmProfile?: XOR<FirmProfileScalarRelationFilter, FirmProfileWhereInput>
+  }, "id" | "firmProfileId" | "workspaceId">
+
+  export type ReviewPlaybookScheduleOrderByWithAggregationInput = {
+    id?: SortOrder
+    firmProfileId?: SortOrder
+    workspaceId?: SortOrder
+    cadence?: SortOrder
+    timezone?: SortOrder
+    reviewerUserIds?: SortOrder
+    notes?: SortOrderInput | SortOrder
+    preferScheduledReview?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+    deletedAt?: SortOrderInput | SortOrder
+    _count?: ReviewPlaybookScheduleCountOrderByAggregateInput
+    _max?: ReviewPlaybookScheduleMaxOrderByAggregateInput
+    _min?: ReviewPlaybookScheduleMinOrderByAggregateInput
+  }
+
+  export type ReviewPlaybookScheduleScalarWhereWithAggregatesInput = {
+    AND?: ReviewPlaybookScheduleScalarWhereWithAggregatesInput | ReviewPlaybookScheduleScalarWhereWithAggregatesInput[]
+    OR?: ReviewPlaybookScheduleScalarWhereWithAggregatesInput[]
+    NOT?: ReviewPlaybookScheduleScalarWhereWithAggregatesInput | ReviewPlaybookScheduleScalarWhereWithAggregatesInput[]
+    id?: StringWithAggregatesFilter<"ReviewPlaybookSchedule"> | string
+    firmProfileId?: StringWithAggregatesFilter<"ReviewPlaybookSchedule"> | string
+    workspaceId?: StringWithAggregatesFilter<"ReviewPlaybookSchedule"> | string
+    cadence?: EnumReviewPlaybookCadenceWithAggregatesFilter<"ReviewPlaybookSchedule"> | $Enums.ReviewPlaybookCadence
+    timezone?: StringWithAggregatesFilter<"ReviewPlaybookSchedule"> | string
+    reviewerUserIds?: StringNullableListFilter<"ReviewPlaybookSchedule">
+    notes?: StringNullableWithAggregatesFilter<"ReviewPlaybookSchedule"> | string | null
+    preferScheduledReview?: BoolWithAggregatesFilter<"ReviewPlaybookSchedule"> | boolean
+    createdAt?: DateTimeWithAggregatesFilter<"ReviewPlaybookSchedule"> | Date | string
+    updatedAt?: DateTimeWithAggregatesFilter<"ReviewPlaybookSchedule"> | Date | string
+    deletedAt?: DateTimeNullableWithAggregatesFilter<"ReviewPlaybookSchedule"> | Date | string | null
   }
 
   export type DisclosureCategoryWhereInput = {
@@ -64964,6 +66744,7 @@ export namespace Prisma {
     slug?: StringFilter<"DisclosureCategory"> | string
     status?: EnumDisclosureCategoryStatusFilter<"DisclosureCategory"> | $Enums.DisclosureCategoryStatus
     suppressionEvidence?: StringNullableFilter<"DisclosureCategory"> | string | null
+    controlConfig?: JsonNullableFilter<"DisclosureCategory">
     advItemRef?: StringNullableFilter<"DisclosureCategory"> | string | null
     advPage?: IntNullableFilter<"DisclosureCategory"> | number | null
     description?: StringNullableFilter<"DisclosureCategory"> | string | null
@@ -64978,6 +66759,7 @@ export namespace Prisma {
     slug?: SortOrder
     status?: SortOrder
     suppressionEvidence?: SortOrderInput | SortOrder
+    controlConfig?: SortOrderInput | SortOrder
     advItemRef?: SortOrderInput | SortOrder
     advPage?: SortOrderInput | SortOrder
     description?: SortOrderInput | SortOrder
@@ -64996,6 +66778,7 @@ export namespace Prisma {
     slug?: StringFilter<"DisclosureCategory"> | string
     status?: EnumDisclosureCategoryStatusFilter<"DisclosureCategory"> | $Enums.DisclosureCategoryStatus
     suppressionEvidence?: StringNullableFilter<"DisclosureCategory"> | string | null
+    controlConfig?: JsonNullableFilter<"DisclosureCategory">
     advItemRef?: StringNullableFilter<"DisclosureCategory"> | string | null
     advPage?: IntNullableFilter<"DisclosureCategory"> | number | null
     description?: StringNullableFilter<"DisclosureCategory"> | string | null
@@ -65010,6 +66793,7 @@ export namespace Prisma {
     slug?: SortOrder
     status?: SortOrder
     suppressionEvidence?: SortOrderInput | SortOrder
+    controlConfig?: SortOrderInput | SortOrder
     advItemRef?: SortOrderInput | SortOrder
     advPage?: SortOrderInput | SortOrder
     description?: SortOrderInput | SortOrder
@@ -65031,6 +66815,7 @@ export namespace Prisma {
     slug?: StringWithAggregatesFilter<"DisclosureCategory"> | string
     status?: EnumDisclosureCategoryStatusWithAggregatesFilter<"DisclosureCategory"> | $Enums.DisclosureCategoryStatus
     suppressionEvidence?: StringNullableWithAggregatesFilter<"DisclosureCategory"> | string | null
+    controlConfig?: JsonNullableWithAggregatesFilter<"DisclosureCategory">
     advItemRef?: StringNullableWithAggregatesFilter<"DisclosureCategory"> | string | null
     advPage?: IntNullableWithAggregatesFilter<"DisclosureCategory"> | number | null
     description?: StringNullableWithAggregatesFilter<"DisclosureCategory"> | string | null
@@ -65131,6 +66916,9 @@ export namespace Prisma {
     firmProfileId?: StringFilter<"FirmProfileVersion"> | string
     workspaceId?: StringFilter<"FirmProfileVersion"> | string
     versionType?: EnumFirmProfileVersionTypeFilter<"FirmProfileVersion"> | $Enums.FirmProfileVersionType
+    versionNumber?: IntNullableFilter<"FirmProfileVersion"> | number | null
+    changeRationale?: StringNullableFilter<"FirmProfileVersion"> | string | null
+    supersededAt?: DateTimeNullableFilter<"FirmProfileVersion"> | Date | string | null
     approvedByUserId?: StringNullableFilter<"FirmProfileVersion"> | string | null
     approvedAt?: DateTimeFilter<"FirmProfileVersion"> | Date | string
     snapshot?: JsonFilter<"FirmProfileVersion">
@@ -65142,6 +66930,9 @@ export namespace Prisma {
     firmProfileId?: SortOrder
     workspaceId?: SortOrder
     versionType?: SortOrder
+    versionNumber?: SortOrderInput | SortOrder
+    changeRationale?: SortOrderInput | SortOrder
+    supersededAt?: SortOrderInput | SortOrder
     approvedByUserId?: SortOrderInput | SortOrder
     approvedAt?: SortOrder
     snapshot?: SortOrder
@@ -65150,29 +66941,38 @@ export namespace Prisma {
 
   export type FirmProfileVersionWhereUniqueInput = Prisma.AtLeast<{
     id?: string
+    firmProfileId_versionNumber?: FirmProfileVersionFirmProfileIdVersionNumberCompoundUniqueInput
     AND?: FirmProfileVersionWhereInput | FirmProfileVersionWhereInput[]
     OR?: FirmProfileVersionWhereInput[]
     NOT?: FirmProfileVersionWhereInput | FirmProfileVersionWhereInput[]
     firmProfileId?: StringFilter<"FirmProfileVersion"> | string
     workspaceId?: StringFilter<"FirmProfileVersion"> | string
     versionType?: EnumFirmProfileVersionTypeFilter<"FirmProfileVersion"> | $Enums.FirmProfileVersionType
+    versionNumber?: IntNullableFilter<"FirmProfileVersion"> | number | null
+    changeRationale?: StringNullableFilter<"FirmProfileVersion"> | string | null
+    supersededAt?: DateTimeNullableFilter<"FirmProfileVersion"> | Date | string | null
     approvedByUserId?: StringNullableFilter<"FirmProfileVersion"> | string | null
     approvedAt?: DateTimeFilter<"FirmProfileVersion"> | Date | string
     snapshot?: JsonFilter<"FirmProfileVersion">
     firmProfile?: XOR<FirmProfileScalarRelationFilter, FirmProfileWhereInput>
-  }, "id">
+  }, "id" | "firmProfileId_versionNumber">
 
   export type FirmProfileVersionOrderByWithAggregationInput = {
     id?: SortOrder
     firmProfileId?: SortOrder
     workspaceId?: SortOrder
     versionType?: SortOrder
+    versionNumber?: SortOrderInput | SortOrder
+    changeRationale?: SortOrderInput | SortOrder
+    supersededAt?: SortOrderInput | SortOrder
     approvedByUserId?: SortOrderInput | SortOrder
     approvedAt?: SortOrder
     snapshot?: SortOrder
     _count?: FirmProfileVersionCountOrderByAggregateInput
+    _avg?: FirmProfileVersionAvgOrderByAggregateInput
     _max?: FirmProfileVersionMaxOrderByAggregateInput
     _min?: FirmProfileVersionMinOrderByAggregateInput
+    _sum?: FirmProfileVersionSumOrderByAggregateInput
   }
 
   export type FirmProfileVersionScalarWhereWithAggregatesInput = {
@@ -65183,6 +66983,9 @@ export namespace Prisma {
     firmProfileId?: StringWithAggregatesFilter<"FirmProfileVersion"> | string
     workspaceId?: StringWithAggregatesFilter<"FirmProfileVersion"> | string
     versionType?: EnumFirmProfileVersionTypeWithAggregatesFilter<"FirmProfileVersion"> | $Enums.FirmProfileVersionType
+    versionNumber?: IntNullableWithAggregatesFilter<"FirmProfileVersion"> | number | null
+    changeRationale?: StringNullableWithAggregatesFilter<"FirmProfileVersion"> | string | null
+    supersededAt?: DateTimeNullableWithAggregatesFilter<"FirmProfileVersion"> | Date | string | null
     approvedByUserId?: StringNullableWithAggregatesFilter<"FirmProfileVersion"> | string | null
     approvedAt?: DateTimeWithAggregatesFilter<"FirmProfileVersion"> | Date | string
     snapshot?: JsonWithAggregatesFilter<"FirmProfileVersion">
@@ -66781,6 +68584,7 @@ export namespace Prisma {
     firmName?: StringNullableFilter<"StackAssessmentLead"> | string | null
     role?: StringNullableFilter<"StackAssessmentLead"> | string | null
     detailedReviewRequested?: BoolFilter<"StackAssessmentLead"> | boolean
+    evidenceReviewRequestedAt?: DateTimeNullableFilter<"StackAssessmentLead"> | Date | string | null
     emailSentAt?: DateTimeNullableFilter<"StackAssessmentLead"> | Date | string | null
     createdAt?: DateTimeFilter<"StackAssessmentLead"> | Date | string
     updatedAt?: DateTimeFilter<"StackAssessmentLead"> | Date | string
@@ -66794,6 +68598,7 @@ export namespace Prisma {
     firmName?: SortOrderInput | SortOrder
     role?: SortOrderInput | SortOrder
     detailedReviewRequested?: SortOrder
+    evidenceReviewRequestedAt?: SortOrderInput | SortOrder
     emailSentAt?: SortOrderInput | SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
@@ -66810,6 +68615,7 @@ export namespace Prisma {
     firmName?: StringNullableFilter<"StackAssessmentLead"> | string | null
     role?: StringNullableFilter<"StackAssessmentLead"> | string | null
     detailedReviewRequested?: BoolFilter<"StackAssessmentLead"> | boolean
+    evidenceReviewRequestedAt?: DateTimeNullableFilter<"StackAssessmentLead"> | Date | string | null
     emailSentAt?: DateTimeNullableFilter<"StackAssessmentLead"> | Date | string | null
     createdAt?: DateTimeFilter<"StackAssessmentLead"> | Date | string
     updatedAt?: DateTimeFilter<"StackAssessmentLead"> | Date | string
@@ -66823,6 +68629,7 @@ export namespace Prisma {
     firmName?: SortOrderInput | SortOrder
     role?: SortOrderInput | SortOrder
     detailedReviewRequested?: SortOrder
+    evidenceReviewRequestedAt?: SortOrderInput | SortOrder
     emailSentAt?: SortOrderInput | SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
@@ -66841,6 +68648,7 @@ export namespace Prisma {
     firmName?: StringNullableWithAggregatesFilter<"StackAssessmentLead"> | string | null
     role?: StringNullableWithAggregatesFilter<"StackAssessmentLead"> | string | null
     detailedReviewRequested?: BoolWithAggregatesFilter<"StackAssessmentLead"> | boolean
+    evidenceReviewRequestedAt?: DateTimeNullableWithAggregatesFilter<"StackAssessmentLead"> | Date | string | null
     emailSentAt?: DateTimeNullableWithAggregatesFilter<"StackAssessmentLead"> | Date | string | null
     createdAt?: DateTimeWithAggregatesFilter<"StackAssessmentLead"> | Date | string
     updatedAt?: DateTimeWithAggregatesFilter<"StackAssessmentLead"> | Date | string
@@ -68161,6 +69969,7 @@ export namespace Prisma {
     reviewDueAt?: Date | string | null
     materiality?: $Enums.FindingMateriality | null
     policyMappingCode?: string | null
+    playbookVersionId?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     meeting?: MeetingCreateNestedOneWithoutFlagsInput
@@ -68199,6 +70008,7 @@ export namespace Prisma {
     reviewDueAt?: Date | string | null
     materiality?: $Enums.FindingMateriality | null
     policyMappingCode?: string | null
+    playbookVersionId?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     resolutionRecord?: ResolutionRecordUncheckedCreateNestedOneWithoutFlagInput
@@ -68227,6 +70037,7 @@ export namespace Prisma {
     reviewDueAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     materiality?: NullableEnumFindingMaterialityFieldUpdateOperationsInput | $Enums.FindingMateriality | null
     policyMappingCode?: NullableStringFieldUpdateOperationsInput | string | null
+    playbookVersionId?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     meeting?: MeetingUpdateOneWithoutFlagsNestedInput
@@ -68265,6 +70076,7 @@ export namespace Prisma {
     reviewDueAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     materiality?: NullableEnumFindingMaterialityFieldUpdateOperationsInput | $Enums.FindingMateriality | null
     policyMappingCode?: NullableStringFieldUpdateOperationsInput | string | null
+    playbookVersionId?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     resolutionRecord?: ResolutionRecordUncheckedUpdateOneWithoutFlagNestedInput
@@ -68298,6 +70110,7 @@ export namespace Prisma {
     reviewDueAt?: Date | string | null
     materiality?: $Enums.FindingMateriality | null
     policyMappingCode?: string | null
+    playbookVersionId?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
   }
@@ -68325,6 +70138,7 @@ export namespace Prisma {
     reviewDueAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     materiality?: NullableEnumFindingMaterialityFieldUpdateOperationsInput | $Enums.FindingMateriality | null
     policyMappingCode?: NullableStringFieldUpdateOperationsInput | string | null
+    playbookVersionId?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
@@ -68357,6 +70171,7 @@ export namespace Prisma {
     reviewDueAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     materiality?: NullableEnumFindingMaterialityFieldUpdateOperationsInput | $Enums.FindingMateriality | null
     policyMappingCode?: NullableStringFieldUpdateOperationsInput | string | null
+    playbookVersionId?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
@@ -69506,6 +71321,7 @@ export namespace Prisma {
     provider: $Enums.IntegrationProvider
     action: string
     status: string
+    externalId?: string | null
     attempts?: number
     errorMessage?: string | null
     createdAt?: Date | string
@@ -69521,6 +71337,7 @@ export namespace Prisma {
     provider: $Enums.IntegrationProvider
     action: string
     status: string
+    externalId?: string | null
     attempts?: number
     errorMessage?: string | null
     createdAt?: Date | string
@@ -69532,6 +71349,7 @@ export namespace Prisma {
     provider?: EnumIntegrationProviderFieldUpdateOperationsInput | $Enums.IntegrationProvider
     action?: StringFieldUpdateOperationsInput | string
     status?: StringFieldUpdateOperationsInput | string
+    externalId?: NullableStringFieldUpdateOperationsInput | string | null
     attempts?: IntFieldUpdateOperationsInput | number
     errorMessage?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -69547,6 +71365,7 @@ export namespace Prisma {
     provider?: EnumIntegrationProviderFieldUpdateOperationsInput | $Enums.IntegrationProvider
     action?: StringFieldUpdateOperationsInput | string
     status?: StringFieldUpdateOperationsInput | string
+    externalId?: NullableStringFieldUpdateOperationsInput | string | null
     attempts?: IntFieldUpdateOperationsInput | number
     errorMessage?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -69560,6 +71379,7 @@ export namespace Prisma {
     provider: $Enums.IntegrationProvider
     action: string
     status: string
+    externalId?: string | null
     attempts?: number
     errorMessage?: string | null
     createdAt?: Date | string
@@ -69571,6 +71391,7 @@ export namespace Prisma {
     provider?: EnumIntegrationProviderFieldUpdateOperationsInput | $Enums.IntegrationProvider
     action?: StringFieldUpdateOperationsInput | string
     status?: StringFieldUpdateOperationsInput | string
+    externalId?: NullableStringFieldUpdateOperationsInput | string | null
     attempts?: IntFieldUpdateOperationsInput | number
     errorMessage?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -69584,6 +71405,7 @@ export namespace Prisma {
     provider?: EnumIntegrationProviderFieldUpdateOperationsInput | $Enums.IntegrationProvider
     action?: StringFieldUpdateOperationsInput | string
     status?: StringFieldUpdateOperationsInput | string
+    externalId?: NullableStringFieldUpdateOperationsInput | string | null
     attempts?: IntFieldUpdateOperationsInput | number
     errorMessage?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -69600,9 +71422,20 @@ export namespace Prisma {
     advDocumentUrl?: string | null
     advDocumentKey?: string | null
     riskFlags?: FirmProfileCreateriskFlagsInput | string[]
+    businessActivities?: string | null
+    registrationJurisdiction?: string | null
+    adviserRoles?: string | null
+    compensationArrangements?: string | null
+    clientTypes?: string | null
+    interactionTypes?: string | null
+    contextStatus?: $Enums.FirmContextStatus
+    contextVerifiedAt?: Date | string | null
+    contextVerifiedByUserId?: string | null
+    contextNotes?: string | null
     setupCompletedAt?: Date | string | null
     approvedAt?: Date | string | null
     approvedByUserId?: string | null
+    publishedVersionNumber?: number
     createdAt?: Date | string
     updatedAt?: Date | string
     deletedAt?: Date | string | null
@@ -69610,6 +71443,7 @@ export namespace Prisma {
     disclosureCategories?: DisclosureCategoryCreateNestedManyWithoutFirmProfileInput
     suppressionLogs?: SuppressionLogEntryCreateNestedManyWithoutFirmProfileInput
     versions?: FirmProfileVersionCreateNestedManyWithoutFirmProfileInput
+    reviewSchedule?: ReviewPlaybookScheduleCreateNestedOneWithoutFirmProfileInput
   }
 
   export type FirmProfileUncheckedCreateInput = {
@@ -69623,15 +71457,27 @@ export namespace Prisma {
     advDocumentUrl?: string | null
     advDocumentKey?: string | null
     riskFlags?: FirmProfileCreateriskFlagsInput | string[]
+    businessActivities?: string | null
+    registrationJurisdiction?: string | null
+    adviserRoles?: string | null
+    compensationArrangements?: string | null
+    clientTypes?: string | null
+    interactionTypes?: string | null
+    contextStatus?: $Enums.FirmContextStatus
+    contextVerifiedAt?: Date | string | null
+    contextVerifiedByUserId?: string | null
+    contextNotes?: string | null
     setupCompletedAt?: Date | string | null
     approvedAt?: Date | string | null
     approvedByUserId?: string | null
+    publishedVersionNumber?: number
     createdAt?: Date | string
     updatedAt?: Date | string
     deletedAt?: Date | string | null
     disclosureCategories?: DisclosureCategoryUncheckedCreateNestedManyWithoutFirmProfileInput
     suppressionLogs?: SuppressionLogEntryUncheckedCreateNestedManyWithoutFirmProfileInput
     versions?: FirmProfileVersionUncheckedCreateNestedManyWithoutFirmProfileInput
+    reviewSchedule?: ReviewPlaybookScheduleUncheckedCreateNestedOneWithoutFirmProfileInput
   }
 
   export type FirmProfileUpdateInput = {
@@ -69644,9 +71490,20 @@ export namespace Prisma {
     advDocumentUrl?: NullableStringFieldUpdateOperationsInput | string | null
     advDocumentKey?: NullableStringFieldUpdateOperationsInput | string | null
     riskFlags?: FirmProfileUpdateriskFlagsInput | string[]
+    businessActivities?: NullableStringFieldUpdateOperationsInput | string | null
+    registrationJurisdiction?: NullableStringFieldUpdateOperationsInput | string | null
+    adviserRoles?: NullableStringFieldUpdateOperationsInput | string | null
+    compensationArrangements?: NullableStringFieldUpdateOperationsInput | string | null
+    clientTypes?: NullableStringFieldUpdateOperationsInput | string | null
+    interactionTypes?: NullableStringFieldUpdateOperationsInput | string | null
+    contextStatus?: EnumFirmContextStatusFieldUpdateOperationsInput | $Enums.FirmContextStatus
+    contextVerifiedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    contextVerifiedByUserId?: NullableStringFieldUpdateOperationsInput | string | null
+    contextNotes?: NullableStringFieldUpdateOperationsInput | string | null
     setupCompletedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     approvedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     approvedByUserId?: NullableStringFieldUpdateOperationsInput | string | null
+    publishedVersionNumber?: IntFieldUpdateOperationsInput | number
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     deletedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -69654,6 +71511,7 @@ export namespace Prisma {
     disclosureCategories?: DisclosureCategoryUpdateManyWithoutFirmProfileNestedInput
     suppressionLogs?: SuppressionLogEntryUpdateManyWithoutFirmProfileNestedInput
     versions?: FirmProfileVersionUpdateManyWithoutFirmProfileNestedInput
+    reviewSchedule?: ReviewPlaybookScheduleUpdateOneWithoutFirmProfileNestedInput
   }
 
   export type FirmProfileUncheckedUpdateInput = {
@@ -69667,15 +71525,27 @@ export namespace Prisma {
     advDocumentUrl?: NullableStringFieldUpdateOperationsInput | string | null
     advDocumentKey?: NullableStringFieldUpdateOperationsInput | string | null
     riskFlags?: FirmProfileUpdateriskFlagsInput | string[]
+    businessActivities?: NullableStringFieldUpdateOperationsInput | string | null
+    registrationJurisdiction?: NullableStringFieldUpdateOperationsInput | string | null
+    adviserRoles?: NullableStringFieldUpdateOperationsInput | string | null
+    compensationArrangements?: NullableStringFieldUpdateOperationsInput | string | null
+    clientTypes?: NullableStringFieldUpdateOperationsInput | string | null
+    interactionTypes?: NullableStringFieldUpdateOperationsInput | string | null
+    contextStatus?: EnumFirmContextStatusFieldUpdateOperationsInput | $Enums.FirmContextStatus
+    contextVerifiedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    contextVerifiedByUserId?: NullableStringFieldUpdateOperationsInput | string | null
+    contextNotes?: NullableStringFieldUpdateOperationsInput | string | null
     setupCompletedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     approvedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     approvedByUserId?: NullableStringFieldUpdateOperationsInput | string | null
+    publishedVersionNumber?: IntFieldUpdateOperationsInput | number
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     deletedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     disclosureCategories?: DisclosureCategoryUncheckedUpdateManyWithoutFirmProfileNestedInput
     suppressionLogs?: SuppressionLogEntryUncheckedUpdateManyWithoutFirmProfileNestedInput
     versions?: FirmProfileVersionUncheckedUpdateManyWithoutFirmProfileNestedInput
+    reviewSchedule?: ReviewPlaybookScheduleUncheckedUpdateOneWithoutFirmProfileNestedInput
   }
 
   export type FirmProfileCreateManyInput = {
@@ -69689,9 +71559,20 @@ export namespace Prisma {
     advDocumentUrl?: string | null
     advDocumentKey?: string | null
     riskFlags?: FirmProfileCreateriskFlagsInput | string[]
+    businessActivities?: string | null
+    registrationJurisdiction?: string | null
+    adviserRoles?: string | null
+    compensationArrangements?: string | null
+    clientTypes?: string | null
+    interactionTypes?: string | null
+    contextStatus?: $Enums.FirmContextStatus
+    contextVerifiedAt?: Date | string | null
+    contextVerifiedByUserId?: string | null
+    contextNotes?: string | null
     setupCompletedAt?: Date | string | null
     approvedAt?: Date | string | null
     approvedByUserId?: string | null
+    publishedVersionNumber?: number
     createdAt?: Date | string
     updatedAt?: Date | string
     deletedAt?: Date | string | null
@@ -69707,9 +71588,20 @@ export namespace Prisma {
     advDocumentUrl?: NullableStringFieldUpdateOperationsInput | string | null
     advDocumentKey?: NullableStringFieldUpdateOperationsInput | string | null
     riskFlags?: FirmProfileUpdateriskFlagsInput | string[]
+    businessActivities?: NullableStringFieldUpdateOperationsInput | string | null
+    registrationJurisdiction?: NullableStringFieldUpdateOperationsInput | string | null
+    adviserRoles?: NullableStringFieldUpdateOperationsInput | string | null
+    compensationArrangements?: NullableStringFieldUpdateOperationsInput | string | null
+    clientTypes?: NullableStringFieldUpdateOperationsInput | string | null
+    interactionTypes?: NullableStringFieldUpdateOperationsInput | string | null
+    contextStatus?: EnumFirmContextStatusFieldUpdateOperationsInput | $Enums.FirmContextStatus
+    contextVerifiedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    contextVerifiedByUserId?: NullableStringFieldUpdateOperationsInput | string | null
+    contextNotes?: NullableStringFieldUpdateOperationsInput | string | null
     setupCompletedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     approvedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     approvedByUserId?: NullableStringFieldUpdateOperationsInput | string | null
+    publishedVersionNumber?: IntFieldUpdateOperationsInput | number
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     deletedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -69726,9 +71618,117 @@ export namespace Prisma {
     advDocumentUrl?: NullableStringFieldUpdateOperationsInput | string | null
     advDocumentKey?: NullableStringFieldUpdateOperationsInput | string | null
     riskFlags?: FirmProfileUpdateriskFlagsInput | string[]
+    businessActivities?: NullableStringFieldUpdateOperationsInput | string | null
+    registrationJurisdiction?: NullableStringFieldUpdateOperationsInput | string | null
+    adviserRoles?: NullableStringFieldUpdateOperationsInput | string | null
+    compensationArrangements?: NullableStringFieldUpdateOperationsInput | string | null
+    clientTypes?: NullableStringFieldUpdateOperationsInput | string | null
+    interactionTypes?: NullableStringFieldUpdateOperationsInput | string | null
+    contextStatus?: EnumFirmContextStatusFieldUpdateOperationsInput | $Enums.FirmContextStatus
+    contextVerifiedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    contextVerifiedByUserId?: NullableStringFieldUpdateOperationsInput | string | null
+    contextNotes?: NullableStringFieldUpdateOperationsInput | string | null
     setupCompletedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     approvedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     approvedByUserId?: NullableStringFieldUpdateOperationsInput | string | null
+    publishedVersionNumber?: IntFieldUpdateOperationsInput | number
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    deletedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  }
+
+  export type ReviewPlaybookScheduleCreateInput = {
+    id?: string
+    workspaceId: string
+    cadence?: $Enums.ReviewPlaybookCadence
+    timezone?: string
+    reviewerUserIds?: ReviewPlaybookScheduleCreatereviewerUserIdsInput | string[]
+    notes?: string | null
+    preferScheduledReview?: boolean
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    deletedAt?: Date | string | null
+    firmProfile: FirmProfileCreateNestedOneWithoutReviewScheduleInput
+  }
+
+  export type ReviewPlaybookScheduleUncheckedCreateInput = {
+    id?: string
+    firmProfileId: string
+    workspaceId: string
+    cadence?: $Enums.ReviewPlaybookCadence
+    timezone?: string
+    reviewerUserIds?: ReviewPlaybookScheduleCreatereviewerUserIdsInput | string[]
+    notes?: string | null
+    preferScheduledReview?: boolean
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    deletedAt?: Date | string | null
+  }
+
+  export type ReviewPlaybookScheduleUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    workspaceId?: StringFieldUpdateOperationsInput | string
+    cadence?: EnumReviewPlaybookCadenceFieldUpdateOperationsInput | $Enums.ReviewPlaybookCadence
+    timezone?: StringFieldUpdateOperationsInput | string
+    reviewerUserIds?: ReviewPlaybookScheduleUpdatereviewerUserIdsInput | string[]
+    notes?: NullableStringFieldUpdateOperationsInput | string | null
+    preferScheduledReview?: BoolFieldUpdateOperationsInput | boolean
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    deletedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    firmProfile?: FirmProfileUpdateOneRequiredWithoutReviewScheduleNestedInput
+  }
+
+  export type ReviewPlaybookScheduleUncheckedUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    firmProfileId?: StringFieldUpdateOperationsInput | string
+    workspaceId?: StringFieldUpdateOperationsInput | string
+    cadence?: EnumReviewPlaybookCadenceFieldUpdateOperationsInput | $Enums.ReviewPlaybookCadence
+    timezone?: StringFieldUpdateOperationsInput | string
+    reviewerUserIds?: ReviewPlaybookScheduleUpdatereviewerUserIdsInput | string[]
+    notes?: NullableStringFieldUpdateOperationsInput | string | null
+    preferScheduledReview?: BoolFieldUpdateOperationsInput | boolean
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    deletedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  }
+
+  export type ReviewPlaybookScheduleCreateManyInput = {
+    id?: string
+    firmProfileId: string
+    workspaceId: string
+    cadence?: $Enums.ReviewPlaybookCadence
+    timezone?: string
+    reviewerUserIds?: ReviewPlaybookScheduleCreatereviewerUserIdsInput | string[]
+    notes?: string | null
+    preferScheduledReview?: boolean
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    deletedAt?: Date | string | null
+  }
+
+  export type ReviewPlaybookScheduleUpdateManyMutationInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    workspaceId?: StringFieldUpdateOperationsInput | string
+    cadence?: EnumReviewPlaybookCadenceFieldUpdateOperationsInput | $Enums.ReviewPlaybookCadence
+    timezone?: StringFieldUpdateOperationsInput | string
+    reviewerUserIds?: ReviewPlaybookScheduleUpdatereviewerUserIdsInput | string[]
+    notes?: NullableStringFieldUpdateOperationsInput | string | null
+    preferScheduledReview?: BoolFieldUpdateOperationsInput | boolean
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    deletedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  }
+
+  export type ReviewPlaybookScheduleUncheckedUpdateManyInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    firmProfileId?: StringFieldUpdateOperationsInput | string
+    workspaceId?: StringFieldUpdateOperationsInput | string
+    cadence?: EnumReviewPlaybookCadenceFieldUpdateOperationsInput | $Enums.ReviewPlaybookCadence
+    timezone?: StringFieldUpdateOperationsInput | string
+    reviewerUserIds?: ReviewPlaybookScheduleUpdatereviewerUserIdsInput | string[]
+    notes?: NullableStringFieldUpdateOperationsInput | string | null
+    preferScheduledReview?: BoolFieldUpdateOperationsInput | boolean
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     deletedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -69739,6 +71739,7 @@ export namespace Prisma {
     slug: string
     status?: $Enums.DisclosureCategoryStatus
     suppressionEvidence?: string | null
+    controlConfig?: NullableJsonNullValueInput | InputJsonValue
     advItemRef?: string | null
     advPage?: number | null
     description?: string | null
@@ -69753,6 +71754,7 @@ export namespace Prisma {
     slug: string
     status?: $Enums.DisclosureCategoryStatus
     suppressionEvidence?: string | null
+    controlConfig?: NullableJsonNullValueInput | InputJsonValue
     advItemRef?: string | null
     advPage?: number | null
     description?: string | null
@@ -69765,6 +71767,7 @@ export namespace Prisma {
     slug?: StringFieldUpdateOperationsInput | string
     status?: EnumDisclosureCategoryStatusFieldUpdateOperationsInput | $Enums.DisclosureCategoryStatus
     suppressionEvidence?: NullableStringFieldUpdateOperationsInput | string | null
+    controlConfig?: NullableJsonNullValueInput | InputJsonValue
     advItemRef?: NullableStringFieldUpdateOperationsInput | string | null
     advPage?: NullableIntFieldUpdateOperationsInput | number | null
     description?: NullableStringFieldUpdateOperationsInput | string | null
@@ -69779,6 +71782,7 @@ export namespace Prisma {
     slug?: StringFieldUpdateOperationsInput | string
     status?: EnumDisclosureCategoryStatusFieldUpdateOperationsInput | $Enums.DisclosureCategoryStatus
     suppressionEvidence?: NullableStringFieldUpdateOperationsInput | string | null
+    controlConfig?: NullableJsonNullValueInput | InputJsonValue
     advItemRef?: NullableStringFieldUpdateOperationsInput | string | null
     advPage?: NullableIntFieldUpdateOperationsInput | number | null
     description?: NullableStringFieldUpdateOperationsInput | string | null
@@ -69792,6 +71796,7 @@ export namespace Prisma {
     slug: string
     status?: $Enums.DisclosureCategoryStatus
     suppressionEvidence?: string | null
+    controlConfig?: NullableJsonNullValueInput | InputJsonValue
     advItemRef?: string | null
     advPage?: number | null
     description?: string | null
@@ -69804,6 +71809,7 @@ export namespace Prisma {
     slug?: StringFieldUpdateOperationsInput | string
     status?: EnumDisclosureCategoryStatusFieldUpdateOperationsInput | $Enums.DisclosureCategoryStatus
     suppressionEvidence?: NullableStringFieldUpdateOperationsInput | string | null
+    controlConfig?: NullableJsonNullValueInput | InputJsonValue
     advItemRef?: NullableStringFieldUpdateOperationsInput | string | null
     advPage?: NullableIntFieldUpdateOperationsInput | number | null
     description?: NullableStringFieldUpdateOperationsInput | string | null
@@ -69817,6 +71823,7 @@ export namespace Prisma {
     slug?: StringFieldUpdateOperationsInput | string
     status?: EnumDisclosureCategoryStatusFieldUpdateOperationsInput | $Enums.DisclosureCategoryStatus
     suppressionEvidence?: NullableStringFieldUpdateOperationsInput | string | null
+    controlConfig?: NullableJsonNullValueInput | InputJsonValue
     advItemRef?: NullableStringFieldUpdateOperationsInput | string | null
     advPage?: NullableIntFieldUpdateOperationsInput | number | null
     description?: NullableStringFieldUpdateOperationsInput | string | null
@@ -69925,6 +71932,9 @@ export namespace Prisma {
     id?: string
     workspaceId: string
     versionType: $Enums.FirmProfileVersionType
+    versionNumber?: number | null
+    changeRationale?: string | null
+    supersededAt?: Date | string | null
     approvedByUserId?: string | null
     approvedAt?: Date | string
     snapshot: JsonNullValueInput | InputJsonValue
@@ -69936,6 +71946,9 @@ export namespace Prisma {
     firmProfileId: string
     workspaceId: string
     versionType: $Enums.FirmProfileVersionType
+    versionNumber?: number | null
+    changeRationale?: string | null
+    supersededAt?: Date | string | null
     approvedByUserId?: string | null
     approvedAt?: Date | string
     snapshot: JsonNullValueInput | InputJsonValue
@@ -69945,6 +71958,9 @@ export namespace Prisma {
     id?: StringFieldUpdateOperationsInput | string
     workspaceId?: StringFieldUpdateOperationsInput | string
     versionType?: EnumFirmProfileVersionTypeFieldUpdateOperationsInput | $Enums.FirmProfileVersionType
+    versionNumber?: NullableIntFieldUpdateOperationsInput | number | null
+    changeRationale?: NullableStringFieldUpdateOperationsInput | string | null
+    supersededAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     approvedByUserId?: NullableStringFieldUpdateOperationsInput | string | null
     approvedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     snapshot?: JsonNullValueInput | InputJsonValue
@@ -69956,6 +71972,9 @@ export namespace Prisma {
     firmProfileId?: StringFieldUpdateOperationsInput | string
     workspaceId?: StringFieldUpdateOperationsInput | string
     versionType?: EnumFirmProfileVersionTypeFieldUpdateOperationsInput | $Enums.FirmProfileVersionType
+    versionNumber?: NullableIntFieldUpdateOperationsInput | number | null
+    changeRationale?: NullableStringFieldUpdateOperationsInput | string | null
+    supersededAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     approvedByUserId?: NullableStringFieldUpdateOperationsInput | string | null
     approvedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     snapshot?: JsonNullValueInput | InputJsonValue
@@ -69966,6 +71985,9 @@ export namespace Prisma {
     firmProfileId: string
     workspaceId: string
     versionType: $Enums.FirmProfileVersionType
+    versionNumber?: number | null
+    changeRationale?: string | null
+    supersededAt?: Date | string | null
     approvedByUserId?: string | null
     approvedAt?: Date | string
     snapshot: JsonNullValueInput | InputJsonValue
@@ -69975,6 +71997,9 @@ export namespace Prisma {
     id?: StringFieldUpdateOperationsInput | string
     workspaceId?: StringFieldUpdateOperationsInput | string
     versionType?: EnumFirmProfileVersionTypeFieldUpdateOperationsInput | $Enums.FirmProfileVersionType
+    versionNumber?: NullableIntFieldUpdateOperationsInput | number | null
+    changeRationale?: NullableStringFieldUpdateOperationsInput | string | null
+    supersededAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     approvedByUserId?: NullableStringFieldUpdateOperationsInput | string | null
     approvedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     snapshot?: JsonNullValueInput | InputJsonValue
@@ -69985,6 +72010,9 @@ export namespace Prisma {
     firmProfileId?: StringFieldUpdateOperationsInput | string
     workspaceId?: StringFieldUpdateOperationsInput | string
     versionType?: EnumFirmProfileVersionTypeFieldUpdateOperationsInput | $Enums.FirmProfileVersionType
+    versionNumber?: NullableIntFieldUpdateOperationsInput | number | null
+    changeRationale?: NullableStringFieldUpdateOperationsInput | string | null
+    supersededAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     approvedByUserId?: NullableStringFieldUpdateOperationsInput | string | null
     approvedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     snapshot?: JsonNullValueInput | InputJsonValue
@@ -71748,6 +73776,7 @@ export namespace Prisma {
     firmName?: string | null
     role?: string | null
     detailedReviewRequested?: boolean
+    evidenceReviewRequestedAt?: Date | string | null
     emailSentAt?: Date | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -71761,6 +73790,7 @@ export namespace Prisma {
     firmName?: string | null
     role?: string | null
     detailedReviewRequested?: boolean
+    evidenceReviewRequestedAt?: Date | string | null
     emailSentAt?: Date | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -71772,6 +73802,7 @@ export namespace Prisma {
     firmName?: NullableStringFieldUpdateOperationsInput | string | null
     role?: NullableStringFieldUpdateOperationsInput | string | null
     detailedReviewRequested?: BoolFieldUpdateOperationsInput | boolean
+    evidenceReviewRequestedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     emailSentAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -71785,6 +73816,7 @@ export namespace Prisma {
     firmName?: NullableStringFieldUpdateOperationsInput | string | null
     role?: NullableStringFieldUpdateOperationsInput | string | null
     detailedReviewRequested?: BoolFieldUpdateOperationsInput | boolean
+    evidenceReviewRequestedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     emailSentAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -71797,6 +73829,7 @@ export namespace Prisma {
     firmName?: string | null
     role?: string | null
     detailedReviewRequested?: boolean
+    evidenceReviewRequestedAt?: Date | string | null
     emailSentAt?: Date | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -71808,6 +73841,7 @@ export namespace Prisma {
     firmName?: NullableStringFieldUpdateOperationsInput | string | null
     role?: NullableStringFieldUpdateOperationsInput | string | null
     detailedReviewRequested?: BoolFieldUpdateOperationsInput | boolean
+    evidenceReviewRequestedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     emailSentAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -71820,6 +73854,7 @@ export namespace Prisma {
     firmName?: NullableStringFieldUpdateOperationsInput | string | null
     role?: NullableStringFieldUpdateOperationsInput | string | null
     detailedReviewRequested?: BoolFieldUpdateOperationsInput | boolean
+    evidenceReviewRequestedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     emailSentAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -73265,6 +75300,7 @@ export namespace Prisma {
     reviewDueAt?: SortOrder
     materiality?: SortOrder
     policyMappingCode?: SortOrder
+    playbookVersionId?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
   }
@@ -73296,6 +75332,7 @@ export namespace Prisma {
     reviewDueAt?: SortOrder
     materiality?: SortOrder
     policyMappingCode?: SortOrder
+    playbookVersionId?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
   }
@@ -73327,6 +75364,7 @@ export namespace Prisma {
     reviewDueAt?: SortOrder
     materiality?: SortOrder
     policyMappingCode?: SortOrder
+    playbookVersionId?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
   }
@@ -74131,6 +76169,7 @@ export namespace Prisma {
     provider?: SortOrder
     action?: SortOrder
     status?: SortOrder
+    externalId?: SortOrder
     attempts?: SortOrder
     errorMessage?: SortOrder
     createdAt?: SortOrder
@@ -74148,6 +76187,7 @@ export namespace Prisma {
     provider?: SortOrder
     action?: SortOrder
     status?: SortOrder
+    externalId?: SortOrder
     attempts?: SortOrder
     errorMessage?: SortOrder
     createdAt?: SortOrder
@@ -74161,6 +76201,7 @@ export namespace Prisma {
     provider?: SortOrder
     action?: SortOrder
     status?: SortOrder
+    externalId?: SortOrder
     attempts?: SortOrder
     errorMessage?: SortOrder
     createdAt?: SortOrder
@@ -74189,6 +76230,13 @@ export namespace Prisma {
     not?: NestedDecimalNullableFilter<$PrismaModel> | Decimal | DecimalJsLike | number | string | null
   }
 
+  export type EnumFirmContextStatusFilter<$PrismaModel = never> = {
+    equals?: $Enums.FirmContextStatus | EnumFirmContextStatusFieldRefInput<$PrismaModel>
+    in?: $Enums.FirmContextStatus[] | ListEnumFirmContextStatusFieldRefInput<$PrismaModel>
+    notIn?: $Enums.FirmContextStatus[] | ListEnumFirmContextStatusFieldRefInput<$PrismaModel>
+    not?: NestedEnumFirmContextStatusFilter<$PrismaModel> | $Enums.FirmContextStatus
+  }
+
   export type DisclosureCategoryListRelationFilter = {
     every?: DisclosureCategoryWhereInput
     some?: DisclosureCategoryWhereInput
@@ -74205,6 +76253,11 @@ export namespace Prisma {
     every?: FirmProfileVersionWhereInput
     some?: FirmProfileVersionWhereInput
     none?: FirmProfileVersionWhereInput
+  }
+
+  export type ReviewPlaybookScheduleNullableScalarRelationFilter = {
+    is?: ReviewPlaybookScheduleWhereInput | null
+    isNot?: ReviewPlaybookScheduleWhereInput | null
   }
 
   export type DisclosureCategoryOrderByRelationAggregateInput = {
@@ -74230,9 +76283,20 @@ export namespace Prisma {
     advDocumentUrl?: SortOrder
     advDocumentKey?: SortOrder
     riskFlags?: SortOrder
+    businessActivities?: SortOrder
+    registrationJurisdiction?: SortOrder
+    adviserRoles?: SortOrder
+    compensationArrangements?: SortOrder
+    clientTypes?: SortOrder
+    interactionTypes?: SortOrder
+    contextStatus?: SortOrder
+    contextVerifiedAt?: SortOrder
+    contextVerifiedByUserId?: SortOrder
+    contextNotes?: SortOrder
     setupCompletedAt?: SortOrder
     approvedAt?: SortOrder
     approvedByUserId?: SortOrder
+    publishedVersionNumber?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
     deletedAt?: SortOrder
@@ -74240,6 +76304,7 @@ export namespace Prisma {
 
   export type FirmProfileAvgOrderByAggregateInput = {
     aumUsd?: SortOrder
+    publishedVersionNumber?: SortOrder
   }
 
   export type FirmProfileMaxOrderByAggregateInput = {
@@ -74252,9 +76317,20 @@ export namespace Prisma {
     aumUsd?: SortOrder
     advDocumentUrl?: SortOrder
     advDocumentKey?: SortOrder
+    businessActivities?: SortOrder
+    registrationJurisdiction?: SortOrder
+    adviserRoles?: SortOrder
+    compensationArrangements?: SortOrder
+    clientTypes?: SortOrder
+    interactionTypes?: SortOrder
+    contextStatus?: SortOrder
+    contextVerifiedAt?: SortOrder
+    contextVerifiedByUserId?: SortOrder
+    contextNotes?: SortOrder
     setupCompletedAt?: SortOrder
     approvedAt?: SortOrder
     approvedByUserId?: SortOrder
+    publishedVersionNumber?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
     deletedAt?: SortOrder
@@ -74270,9 +76346,20 @@ export namespace Prisma {
     aumUsd?: SortOrder
     advDocumentUrl?: SortOrder
     advDocumentKey?: SortOrder
+    businessActivities?: SortOrder
+    registrationJurisdiction?: SortOrder
+    adviserRoles?: SortOrder
+    compensationArrangements?: SortOrder
+    clientTypes?: SortOrder
+    interactionTypes?: SortOrder
+    contextStatus?: SortOrder
+    contextVerifiedAt?: SortOrder
+    contextVerifiedByUserId?: SortOrder
+    contextNotes?: SortOrder
     setupCompletedAt?: SortOrder
     approvedAt?: SortOrder
     approvedByUserId?: SortOrder
+    publishedVersionNumber?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
     deletedAt?: SortOrder
@@ -74280,6 +76367,7 @@ export namespace Prisma {
 
   export type FirmProfileSumOrderByAggregateInput = {
     aumUsd?: SortOrder
+    publishedVersionNumber?: SortOrder
   }
 
   export type EnumFirmProfileStatusWithAggregatesFilter<$PrismaModel = never> = {
@@ -74308,16 +76396,83 @@ export namespace Prisma {
     _max?: NestedDecimalNullableFilter<$PrismaModel>
   }
 
-  export type EnumDisclosureCategoryStatusFilter<$PrismaModel = never> = {
-    equals?: $Enums.DisclosureCategoryStatus | EnumDisclosureCategoryStatusFieldRefInput<$PrismaModel>
-    in?: $Enums.DisclosureCategoryStatus[] | ListEnumDisclosureCategoryStatusFieldRefInput<$PrismaModel>
-    notIn?: $Enums.DisclosureCategoryStatus[] | ListEnumDisclosureCategoryStatusFieldRefInput<$PrismaModel>
-    not?: NestedEnumDisclosureCategoryStatusFilter<$PrismaModel> | $Enums.DisclosureCategoryStatus
+  export type EnumFirmContextStatusWithAggregatesFilter<$PrismaModel = never> = {
+    equals?: $Enums.FirmContextStatus | EnumFirmContextStatusFieldRefInput<$PrismaModel>
+    in?: $Enums.FirmContextStatus[] | ListEnumFirmContextStatusFieldRefInput<$PrismaModel>
+    notIn?: $Enums.FirmContextStatus[] | ListEnumFirmContextStatusFieldRefInput<$PrismaModel>
+    not?: NestedEnumFirmContextStatusWithAggregatesFilter<$PrismaModel> | $Enums.FirmContextStatus
+    _count?: NestedIntFilter<$PrismaModel>
+    _min?: NestedEnumFirmContextStatusFilter<$PrismaModel>
+    _max?: NestedEnumFirmContextStatusFilter<$PrismaModel>
+  }
+
+  export type EnumReviewPlaybookCadenceFilter<$PrismaModel = never> = {
+    equals?: $Enums.ReviewPlaybookCadence | EnumReviewPlaybookCadenceFieldRefInput<$PrismaModel>
+    in?: $Enums.ReviewPlaybookCadence[] | ListEnumReviewPlaybookCadenceFieldRefInput<$PrismaModel>
+    notIn?: $Enums.ReviewPlaybookCadence[] | ListEnumReviewPlaybookCadenceFieldRefInput<$PrismaModel>
+    not?: NestedEnumReviewPlaybookCadenceFilter<$PrismaModel> | $Enums.ReviewPlaybookCadence
   }
 
   export type FirmProfileScalarRelationFilter = {
     is?: FirmProfileWhereInput
     isNot?: FirmProfileWhereInput
+  }
+
+  export type ReviewPlaybookScheduleCountOrderByAggregateInput = {
+    id?: SortOrder
+    firmProfileId?: SortOrder
+    workspaceId?: SortOrder
+    cadence?: SortOrder
+    timezone?: SortOrder
+    reviewerUserIds?: SortOrder
+    notes?: SortOrder
+    preferScheduledReview?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+    deletedAt?: SortOrder
+  }
+
+  export type ReviewPlaybookScheduleMaxOrderByAggregateInput = {
+    id?: SortOrder
+    firmProfileId?: SortOrder
+    workspaceId?: SortOrder
+    cadence?: SortOrder
+    timezone?: SortOrder
+    notes?: SortOrder
+    preferScheduledReview?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+    deletedAt?: SortOrder
+  }
+
+  export type ReviewPlaybookScheduleMinOrderByAggregateInput = {
+    id?: SortOrder
+    firmProfileId?: SortOrder
+    workspaceId?: SortOrder
+    cadence?: SortOrder
+    timezone?: SortOrder
+    notes?: SortOrder
+    preferScheduledReview?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+    deletedAt?: SortOrder
+  }
+
+  export type EnumReviewPlaybookCadenceWithAggregatesFilter<$PrismaModel = never> = {
+    equals?: $Enums.ReviewPlaybookCadence | EnumReviewPlaybookCadenceFieldRefInput<$PrismaModel>
+    in?: $Enums.ReviewPlaybookCadence[] | ListEnumReviewPlaybookCadenceFieldRefInput<$PrismaModel>
+    notIn?: $Enums.ReviewPlaybookCadence[] | ListEnumReviewPlaybookCadenceFieldRefInput<$PrismaModel>
+    not?: NestedEnumReviewPlaybookCadenceWithAggregatesFilter<$PrismaModel> | $Enums.ReviewPlaybookCadence
+    _count?: NestedIntFilter<$PrismaModel>
+    _min?: NestedEnumReviewPlaybookCadenceFilter<$PrismaModel>
+    _max?: NestedEnumReviewPlaybookCadenceFilter<$PrismaModel>
+  }
+
+  export type EnumDisclosureCategoryStatusFilter<$PrismaModel = never> = {
+    equals?: $Enums.DisclosureCategoryStatus | EnumDisclosureCategoryStatusFieldRefInput<$PrismaModel>
+    in?: $Enums.DisclosureCategoryStatus[] | ListEnumDisclosureCategoryStatusFieldRefInput<$PrismaModel>
+    notIn?: $Enums.DisclosureCategoryStatus[] | ListEnumDisclosureCategoryStatusFieldRefInput<$PrismaModel>
+    not?: NestedEnumDisclosureCategoryStatusFilter<$PrismaModel> | $Enums.DisclosureCategoryStatus
   }
 
   export type DisclosureCategoryFirmProfileIdSlugCompoundUniqueInput = {
@@ -74331,6 +76486,7 @@ export namespace Prisma {
     slug?: SortOrder
     status?: SortOrder
     suppressionEvidence?: SortOrder
+    controlConfig?: SortOrder
     advItemRef?: SortOrder
     advPage?: SortOrder
     description?: SortOrder
@@ -74465,14 +76621,26 @@ export namespace Prisma {
     not?: NestedEnumFirmProfileVersionTypeFilter<$PrismaModel> | $Enums.FirmProfileVersionType
   }
 
+  export type FirmProfileVersionFirmProfileIdVersionNumberCompoundUniqueInput = {
+    firmProfileId: string
+    versionNumber: number
+  }
+
   export type FirmProfileVersionCountOrderByAggregateInput = {
     id?: SortOrder
     firmProfileId?: SortOrder
     workspaceId?: SortOrder
     versionType?: SortOrder
+    versionNumber?: SortOrder
+    changeRationale?: SortOrder
+    supersededAt?: SortOrder
     approvedByUserId?: SortOrder
     approvedAt?: SortOrder
     snapshot?: SortOrder
+  }
+
+  export type FirmProfileVersionAvgOrderByAggregateInput = {
+    versionNumber?: SortOrder
   }
 
   export type FirmProfileVersionMaxOrderByAggregateInput = {
@@ -74480,6 +76648,9 @@ export namespace Prisma {
     firmProfileId?: SortOrder
     workspaceId?: SortOrder
     versionType?: SortOrder
+    versionNumber?: SortOrder
+    changeRationale?: SortOrder
+    supersededAt?: SortOrder
     approvedByUserId?: SortOrder
     approvedAt?: SortOrder
   }
@@ -74489,8 +76660,15 @@ export namespace Prisma {
     firmProfileId?: SortOrder
     workspaceId?: SortOrder
     versionType?: SortOrder
+    versionNumber?: SortOrder
+    changeRationale?: SortOrder
+    supersededAt?: SortOrder
     approvedByUserId?: SortOrder
     approvedAt?: SortOrder
+  }
+
+  export type FirmProfileVersionSumOrderByAggregateInput = {
+    versionNumber?: SortOrder
   }
 
   export type EnumFirmProfileVersionTypeWithAggregatesFilter<$PrismaModel = never> = {
@@ -75672,6 +77850,7 @@ export namespace Prisma {
     firmName?: SortOrder
     role?: SortOrder
     detailedReviewRequested?: SortOrder
+    evidenceReviewRequestedAt?: SortOrder
     emailSentAt?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
@@ -75684,6 +77863,7 @@ export namespace Prisma {
     firmName?: SortOrder
     role?: SortOrder
     detailedReviewRequested?: SortOrder
+    evidenceReviewRequestedAt?: SortOrder
     emailSentAt?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
@@ -75696,6 +77876,7 @@ export namespace Prisma {
     firmName?: SortOrder
     role?: SortOrder
     detailedReviewRequested?: SortOrder
+    evidenceReviewRequestedAt?: SortOrder
     emailSentAt?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
@@ -78541,6 +80722,12 @@ export namespace Prisma {
     connect?: FirmProfileVersionWhereUniqueInput | FirmProfileVersionWhereUniqueInput[]
   }
 
+  export type ReviewPlaybookScheduleCreateNestedOneWithoutFirmProfileInput = {
+    create?: XOR<ReviewPlaybookScheduleCreateWithoutFirmProfileInput, ReviewPlaybookScheduleUncheckedCreateWithoutFirmProfileInput>
+    connectOrCreate?: ReviewPlaybookScheduleCreateOrConnectWithoutFirmProfileInput
+    connect?: ReviewPlaybookScheduleWhereUniqueInput
+  }
+
   export type DisclosureCategoryUncheckedCreateNestedManyWithoutFirmProfileInput = {
     create?: XOR<DisclosureCategoryCreateWithoutFirmProfileInput, DisclosureCategoryUncheckedCreateWithoutFirmProfileInput> | DisclosureCategoryCreateWithoutFirmProfileInput[] | DisclosureCategoryUncheckedCreateWithoutFirmProfileInput[]
     connectOrCreate?: DisclosureCategoryCreateOrConnectWithoutFirmProfileInput | DisclosureCategoryCreateOrConnectWithoutFirmProfileInput[]
@@ -78562,6 +80749,12 @@ export namespace Prisma {
     connect?: FirmProfileVersionWhereUniqueInput | FirmProfileVersionWhereUniqueInput[]
   }
 
+  export type ReviewPlaybookScheduleUncheckedCreateNestedOneWithoutFirmProfileInput = {
+    create?: XOR<ReviewPlaybookScheduleCreateWithoutFirmProfileInput, ReviewPlaybookScheduleUncheckedCreateWithoutFirmProfileInput>
+    connectOrCreate?: ReviewPlaybookScheduleCreateOrConnectWithoutFirmProfileInput
+    connect?: ReviewPlaybookScheduleWhereUniqueInput
+  }
+
   export type EnumFirmProfileStatusFieldUpdateOperationsInput = {
     set?: $Enums.FirmProfileStatus
   }
@@ -78577,6 +80770,10 @@ export namespace Prisma {
   export type FirmProfileUpdateriskFlagsInput = {
     set?: string[]
     push?: string | string[]
+  }
+
+  export type EnumFirmContextStatusFieldUpdateOperationsInput = {
+    set?: $Enums.FirmContextStatus
   }
 
   export type WorkspaceUpdateOneRequiredWithoutFirmProfileNestedInput = {
@@ -78629,6 +80826,16 @@ export namespace Prisma {
     deleteMany?: FirmProfileVersionScalarWhereInput | FirmProfileVersionScalarWhereInput[]
   }
 
+  export type ReviewPlaybookScheduleUpdateOneWithoutFirmProfileNestedInput = {
+    create?: XOR<ReviewPlaybookScheduleCreateWithoutFirmProfileInput, ReviewPlaybookScheduleUncheckedCreateWithoutFirmProfileInput>
+    connectOrCreate?: ReviewPlaybookScheduleCreateOrConnectWithoutFirmProfileInput
+    upsert?: ReviewPlaybookScheduleUpsertWithoutFirmProfileInput
+    disconnect?: ReviewPlaybookScheduleWhereInput | boolean
+    delete?: ReviewPlaybookScheduleWhereInput | boolean
+    connect?: ReviewPlaybookScheduleWhereUniqueInput
+    update?: XOR<XOR<ReviewPlaybookScheduleUpdateToOneWithWhereWithoutFirmProfileInput, ReviewPlaybookScheduleUpdateWithoutFirmProfileInput>, ReviewPlaybookScheduleUncheckedUpdateWithoutFirmProfileInput>
+  }
+
   export type DisclosureCategoryUncheckedUpdateManyWithoutFirmProfileNestedInput = {
     create?: XOR<DisclosureCategoryCreateWithoutFirmProfileInput, DisclosureCategoryUncheckedCreateWithoutFirmProfileInput> | DisclosureCategoryCreateWithoutFirmProfileInput[] | DisclosureCategoryUncheckedCreateWithoutFirmProfileInput[]
     connectOrCreate?: DisclosureCategoryCreateOrConnectWithoutFirmProfileInput | DisclosureCategoryCreateOrConnectWithoutFirmProfileInput[]
@@ -78669,6 +80876,43 @@ export namespace Prisma {
     update?: FirmProfileVersionUpdateWithWhereUniqueWithoutFirmProfileInput | FirmProfileVersionUpdateWithWhereUniqueWithoutFirmProfileInput[]
     updateMany?: FirmProfileVersionUpdateManyWithWhereWithoutFirmProfileInput | FirmProfileVersionUpdateManyWithWhereWithoutFirmProfileInput[]
     deleteMany?: FirmProfileVersionScalarWhereInput | FirmProfileVersionScalarWhereInput[]
+  }
+
+  export type ReviewPlaybookScheduleUncheckedUpdateOneWithoutFirmProfileNestedInput = {
+    create?: XOR<ReviewPlaybookScheduleCreateWithoutFirmProfileInput, ReviewPlaybookScheduleUncheckedCreateWithoutFirmProfileInput>
+    connectOrCreate?: ReviewPlaybookScheduleCreateOrConnectWithoutFirmProfileInput
+    upsert?: ReviewPlaybookScheduleUpsertWithoutFirmProfileInput
+    disconnect?: ReviewPlaybookScheduleWhereInput | boolean
+    delete?: ReviewPlaybookScheduleWhereInput | boolean
+    connect?: ReviewPlaybookScheduleWhereUniqueInput
+    update?: XOR<XOR<ReviewPlaybookScheduleUpdateToOneWithWhereWithoutFirmProfileInput, ReviewPlaybookScheduleUpdateWithoutFirmProfileInput>, ReviewPlaybookScheduleUncheckedUpdateWithoutFirmProfileInput>
+  }
+
+  export type ReviewPlaybookScheduleCreatereviewerUserIdsInput = {
+    set: string[]
+  }
+
+  export type FirmProfileCreateNestedOneWithoutReviewScheduleInput = {
+    create?: XOR<FirmProfileCreateWithoutReviewScheduleInput, FirmProfileUncheckedCreateWithoutReviewScheduleInput>
+    connectOrCreate?: FirmProfileCreateOrConnectWithoutReviewScheduleInput
+    connect?: FirmProfileWhereUniqueInput
+  }
+
+  export type EnumReviewPlaybookCadenceFieldUpdateOperationsInput = {
+    set?: $Enums.ReviewPlaybookCadence
+  }
+
+  export type ReviewPlaybookScheduleUpdatereviewerUserIdsInput = {
+    set?: string[]
+    push?: string | string[]
+  }
+
+  export type FirmProfileUpdateOneRequiredWithoutReviewScheduleNestedInput = {
+    create?: XOR<FirmProfileCreateWithoutReviewScheduleInput, FirmProfileUncheckedCreateWithoutReviewScheduleInput>
+    connectOrCreate?: FirmProfileCreateOrConnectWithoutReviewScheduleInput
+    upsert?: FirmProfileUpsertWithoutReviewScheduleInput
+    connect?: FirmProfileWhereUniqueInput
+    update?: XOR<XOR<FirmProfileUpdateToOneWithWhereWithoutReviewScheduleInput, FirmProfileUpdateWithoutReviewScheduleInput>, FirmProfileUncheckedUpdateWithoutReviewScheduleInput>
   }
 
   export type FirmProfileCreateNestedOneWithoutDisclosureCategoriesInput = {
@@ -80436,6 +82680,13 @@ export namespace Prisma {
     not?: NestedDecimalNullableFilter<$PrismaModel> | Decimal | DecimalJsLike | number | string | null
   }
 
+  export type NestedEnumFirmContextStatusFilter<$PrismaModel = never> = {
+    equals?: $Enums.FirmContextStatus | EnumFirmContextStatusFieldRefInput<$PrismaModel>
+    in?: $Enums.FirmContextStatus[] | ListEnumFirmContextStatusFieldRefInput<$PrismaModel>
+    notIn?: $Enums.FirmContextStatus[] | ListEnumFirmContextStatusFieldRefInput<$PrismaModel>
+    not?: NestedEnumFirmContextStatusFilter<$PrismaModel> | $Enums.FirmContextStatus
+  }
+
   export type NestedEnumFirmProfileStatusWithAggregatesFilter<$PrismaModel = never> = {
     equals?: $Enums.FirmProfileStatus | EnumFirmProfileStatusFieldRefInput<$PrismaModel>
     in?: $Enums.FirmProfileStatus[] | ListEnumFirmProfileStatusFieldRefInput<$PrismaModel>
@@ -80460,6 +82711,33 @@ export namespace Prisma {
     _sum?: NestedDecimalNullableFilter<$PrismaModel>
     _min?: NestedDecimalNullableFilter<$PrismaModel>
     _max?: NestedDecimalNullableFilter<$PrismaModel>
+  }
+
+  export type NestedEnumFirmContextStatusWithAggregatesFilter<$PrismaModel = never> = {
+    equals?: $Enums.FirmContextStatus | EnumFirmContextStatusFieldRefInput<$PrismaModel>
+    in?: $Enums.FirmContextStatus[] | ListEnumFirmContextStatusFieldRefInput<$PrismaModel>
+    notIn?: $Enums.FirmContextStatus[] | ListEnumFirmContextStatusFieldRefInput<$PrismaModel>
+    not?: NestedEnumFirmContextStatusWithAggregatesFilter<$PrismaModel> | $Enums.FirmContextStatus
+    _count?: NestedIntFilter<$PrismaModel>
+    _min?: NestedEnumFirmContextStatusFilter<$PrismaModel>
+    _max?: NestedEnumFirmContextStatusFilter<$PrismaModel>
+  }
+
+  export type NestedEnumReviewPlaybookCadenceFilter<$PrismaModel = never> = {
+    equals?: $Enums.ReviewPlaybookCadence | EnumReviewPlaybookCadenceFieldRefInput<$PrismaModel>
+    in?: $Enums.ReviewPlaybookCadence[] | ListEnumReviewPlaybookCadenceFieldRefInput<$PrismaModel>
+    notIn?: $Enums.ReviewPlaybookCadence[] | ListEnumReviewPlaybookCadenceFieldRefInput<$PrismaModel>
+    not?: NestedEnumReviewPlaybookCadenceFilter<$PrismaModel> | $Enums.ReviewPlaybookCadence
+  }
+
+  export type NestedEnumReviewPlaybookCadenceWithAggregatesFilter<$PrismaModel = never> = {
+    equals?: $Enums.ReviewPlaybookCadence | EnumReviewPlaybookCadenceFieldRefInput<$PrismaModel>
+    in?: $Enums.ReviewPlaybookCadence[] | ListEnumReviewPlaybookCadenceFieldRefInput<$PrismaModel>
+    notIn?: $Enums.ReviewPlaybookCadence[] | ListEnumReviewPlaybookCadenceFieldRefInput<$PrismaModel>
+    not?: NestedEnumReviewPlaybookCadenceWithAggregatesFilter<$PrismaModel> | $Enums.ReviewPlaybookCadence
+    _count?: NestedIntFilter<$PrismaModel>
+    _min?: NestedEnumReviewPlaybookCadenceFilter<$PrismaModel>
+    _max?: NestedEnumReviewPlaybookCadenceFilter<$PrismaModel>
   }
 
   export type NestedEnumDisclosureCategoryStatusFilter<$PrismaModel = never> = {
@@ -81053,6 +83331,7 @@ export namespace Prisma {
     reviewDueAt?: Date | string | null
     materiality?: $Enums.FindingMateriality | null
     policyMappingCode?: string | null
+    playbookVersionId?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     meeting?: MeetingCreateNestedOneWithoutFlagsInput
@@ -81089,6 +83368,7 @@ export namespace Prisma {
     reviewDueAt?: Date | string | null
     materiality?: $Enums.FindingMateriality | null
     policyMappingCode?: string | null
+    playbookVersionId?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     resolutionRecord?: ResolutionRecordUncheckedCreateNestedOneWithoutFlagInput
@@ -81232,15 +83512,27 @@ export namespace Prisma {
     advDocumentUrl?: string | null
     advDocumentKey?: string | null
     riskFlags?: FirmProfileCreateriskFlagsInput | string[]
+    businessActivities?: string | null
+    registrationJurisdiction?: string | null
+    adviserRoles?: string | null
+    compensationArrangements?: string | null
+    clientTypes?: string | null
+    interactionTypes?: string | null
+    contextStatus?: $Enums.FirmContextStatus
+    contextVerifiedAt?: Date | string | null
+    contextVerifiedByUserId?: string | null
+    contextNotes?: string | null
     setupCompletedAt?: Date | string | null
     approvedAt?: Date | string | null
     approvedByUserId?: string | null
+    publishedVersionNumber?: number
     createdAt?: Date | string
     updatedAt?: Date | string
     deletedAt?: Date | string | null
     disclosureCategories?: DisclosureCategoryCreateNestedManyWithoutFirmProfileInput
     suppressionLogs?: SuppressionLogEntryCreateNestedManyWithoutFirmProfileInput
     versions?: FirmProfileVersionCreateNestedManyWithoutFirmProfileInput
+    reviewSchedule?: ReviewPlaybookScheduleCreateNestedOneWithoutFirmProfileInput
   }
 
   export type FirmProfileUncheckedCreateWithoutWorkspaceInput = {
@@ -81253,15 +83545,27 @@ export namespace Prisma {
     advDocumentUrl?: string | null
     advDocumentKey?: string | null
     riskFlags?: FirmProfileCreateriskFlagsInput | string[]
+    businessActivities?: string | null
+    registrationJurisdiction?: string | null
+    adviserRoles?: string | null
+    compensationArrangements?: string | null
+    clientTypes?: string | null
+    interactionTypes?: string | null
+    contextStatus?: $Enums.FirmContextStatus
+    contextVerifiedAt?: Date | string | null
+    contextVerifiedByUserId?: string | null
+    contextNotes?: string | null
     setupCompletedAt?: Date | string | null
     approvedAt?: Date | string | null
     approvedByUserId?: string | null
+    publishedVersionNumber?: number
     createdAt?: Date | string
     updatedAt?: Date | string
     deletedAt?: Date | string | null
     disclosureCategories?: DisclosureCategoryUncheckedCreateNestedManyWithoutFirmProfileInput
     suppressionLogs?: SuppressionLogEntryUncheckedCreateNestedManyWithoutFirmProfileInput
     versions?: FirmProfileVersionUncheckedCreateNestedManyWithoutFirmProfileInput
+    reviewSchedule?: ReviewPlaybookScheduleUncheckedCreateNestedOneWithoutFirmProfileInput
   }
 
   export type FirmProfileCreateOrConnectWithoutWorkspaceInput = {
@@ -82085,6 +84389,7 @@ export namespace Prisma {
     reviewDueAt?: DateTimeNullableFilter<"Flag"> | Date | string | null
     materiality?: EnumFindingMaterialityNullableFilter<"Flag"> | $Enums.FindingMateriality | null
     policyMappingCode?: StringNullableFilter<"Flag"> | string | null
+    playbookVersionId?: StringNullableFilter<"Flag"> | string | null
     createdAt?: DateTimeFilter<"Flag"> | Date | string
     updatedAt?: DateTimeFilter<"Flag"> | Date | string
   }
@@ -82210,15 +84515,27 @@ export namespace Prisma {
     advDocumentUrl?: NullableStringFieldUpdateOperationsInput | string | null
     advDocumentKey?: NullableStringFieldUpdateOperationsInput | string | null
     riskFlags?: FirmProfileUpdateriskFlagsInput | string[]
+    businessActivities?: NullableStringFieldUpdateOperationsInput | string | null
+    registrationJurisdiction?: NullableStringFieldUpdateOperationsInput | string | null
+    adviserRoles?: NullableStringFieldUpdateOperationsInput | string | null
+    compensationArrangements?: NullableStringFieldUpdateOperationsInput | string | null
+    clientTypes?: NullableStringFieldUpdateOperationsInput | string | null
+    interactionTypes?: NullableStringFieldUpdateOperationsInput | string | null
+    contextStatus?: EnumFirmContextStatusFieldUpdateOperationsInput | $Enums.FirmContextStatus
+    contextVerifiedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    contextVerifiedByUserId?: NullableStringFieldUpdateOperationsInput | string | null
+    contextNotes?: NullableStringFieldUpdateOperationsInput | string | null
     setupCompletedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     approvedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     approvedByUserId?: NullableStringFieldUpdateOperationsInput | string | null
+    publishedVersionNumber?: IntFieldUpdateOperationsInput | number
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     deletedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     disclosureCategories?: DisclosureCategoryUpdateManyWithoutFirmProfileNestedInput
     suppressionLogs?: SuppressionLogEntryUpdateManyWithoutFirmProfileNestedInput
     versions?: FirmProfileVersionUpdateManyWithoutFirmProfileNestedInput
+    reviewSchedule?: ReviewPlaybookScheduleUpdateOneWithoutFirmProfileNestedInput
   }
 
   export type FirmProfileUncheckedUpdateWithoutWorkspaceInput = {
@@ -82231,15 +84548,27 @@ export namespace Prisma {
     advDocumentUrl?: NullableStringFieldUpdateOperationsInput | string | null
     advDocumentKey?: NullableStringFieldUpdateOperationsInput | string | null
     riskFlags?: FirmProfileUpdateriskFlagsInput | string[]
+    businessActivities?: NullableStringFieldUpdateOperationsInput | string | null
+    registrationJurisdiction?: NullableStringFieldUpdateOperationsInput | string | null
+    adviserRoles?: NullableStringFieldUpdateOperationsInput | string | null
+    compensationArrangements?: NullableStringFieldUpdateOperationsInput | string | null
+    clientTypes?: NullableStringFieldUpdateOperationsInput | string | null
+    interactionTypes?: NullableStringFieldUpdateOperationsInput | string | null
+    contextStatus?: EnumFirmContextStatusFieldUpdateOperationsInput | $Enums.FirmContextStatus
+    contextVerifiedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    contextVerifiedByUserId?: NullableStringFieldUpdateOperationsInput | string | null
+    contextNotes?: NullableStringFieldUpdateOperationsInput | string | null
     setupCompletedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     approvedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     approvedByUserId?: NullableStringFieldUpdateOperationsInput | string | null
+    publishedVersionNumber?: IntFieldUpdateOperationsInput | number
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     deletedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     disclosureCategories?: DisclosureCategoryUncheckedUpdateManyWithoutFirmProfileNestedInput
     suppressionLogs?: SuppressionLogEntryUncheckedUpdateManyWithoutFirmProfileNestedInput
     versions?: FirmProfileVersionUncheckedUpdateManyWithoutFirmProfileNestedInput
+    reviewSchedule?: ReviewPlaybookScheduleUncheckedUpdateOneWithoutFirmProfileNestedInput
   }
 
   export type EvidenceItemUpsertWithWhereUniqueWithoutWorkspaceInput = {
@@ -84096,6 +86425,7 @@ export namespace Prisma {
     reviewDueAt?: Date | string | null
     materiality?: $Enums.FindingMateriality | null
     policyMappingCode?: string | null
+    playbookVersionId?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     communication?: CommunicationCreateNestedOneWithoutFlagsInput
@@ -84132,6 +86462,7 @@ export namespace Prisma {
     reviewDueAt?: Date | string | null
     materiality?: $Enums.FindingMateriality | null
     policyMappingCode?: string | null
+    playbookVersionId?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     resolutionRecord?: ResolutionRecordUncheckedCreateNestedOneWithoutFlagInput
@@ -84202,6 +86533,7 @@ export namespace Prisma {
     provider: $Enums.IntegrationProvider
     action: string
     status: string
+    externalId?: string | null
     attempts?: number
     errorMessage?: string | null
     createdAt?: Date | string
@@ -84215,6 +86547,7 @@ export namespace Prisma {
     provider: $Enums.IntegrationProvider
     action: string
     status: string
+    externalId?: string | null
     attempts?: number
     errorMessage?: string | null
     createdAt?: Date | string
@@ -85180,6 +87513,7 @@ export namespace Prisma {
     provider?: EnumIntegrationProviderFilter<"IntegrationSyncLog"> | $Enums.IntegrationProvider
     action?: StringFilter<"IntegrationSyncLog"> | string
     status?: StringFilter<"IntegrationSyncLog"> | string
+    externalId?: StringNullableFilter<"IntegrationSyncLog"> | string | null
     attempts?: IntFilter<"IntegrationSyncLog"> | number
     errorMessage?: StringNullableFilter<"IntegrationSyncLog"> | string | null
     createdAt?: DateTimeFilter<"IntegrationSyncLog"> | Date | string
@@ -87413,6 +89747,7 @@ export namespace Prisma {
     reviewDueAt?: Date | string | null
     materiality?: $Enums.FindingMateriality | null
     policyMappingCode?: string | null
+    playbookVersionId?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     meeting?: MeetingCreateNestedOneWithoutFlagsInput
@@ -87450,6 +89785,7 @@ export namespace Prisma {
     reviewDueAt?: Date | string | null
     materiality?: $Enums.FindingMateriality | null
     policyMappingCode?: string | null
+    playbookVersionId?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
   }
@@ -87829,6 +90165,7 @@ export namespace Prisma {
     reviewDueAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     materiality?: NullableEnumFindingMaterialityFieldUpdateOperationsInput | $Enums.FindingMateriality | null
     policyMappingCode?: NullableStringFieldUpdateOperationsInput | string | null
+    playbookVersionId?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     meeting?: MeetingUpdateOneWithoutFlagsNestedInput
@@ -87866,6 +90203,7 @@ export namespace Prisma {
     reviewDueAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     materiality?: NullableEnumFindingMaterialityFieldUpdateOperationsInput | $Enums.FindingMateriality | null
     policyMappingCode?: NullableStringFieldUpdateOperationsInput | string | null
+    playbookVersionId?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
@@ -90059,6 +92397,7 @@ export namespace Prisma {
     reviewDueAt?: Date | string | null
     materiality?: $Enums.FindingMateriality | null
     policyMappingCode?: string | null
+    playbookVersionId?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     meeting?: MeetingCreateNestedOneWithoutFlagsInput
@@ -90095,6 +92434,7 @@ export namespace Prisma {
     reviewDueAt?: Date | string | null
     materiality?: $Enums.FindingMateriality | null
     policyMappingCode?: string | null
+    playbookVersionId?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     resolutionRecord?: ResolutionRecordUncheckedCreateNestedOneWithoutFlagInput
@@ -90133,6 +92473,7 @@ export namespace Prisma {
     reviewDueAt?: Date | string | null
     materiality?: $Enums.FindingMateriality | null
     policyMappingCode?: string | null
+    playbookVersionId?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     meeting?: MeetingCreateNestedOneWithoutFlagsInput
@@ -90169,6 +92510,7 @@ export namespace Prisma {
     reviewDueAt?: Date | string | null
     materiality?: $Enums.FindingMateriality | null
     policyMappingCode?: string | null
+    playbookVersionId?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     resolutionRecord?: ResolutionRecordUncheckedCreateNestedOneWithoutFlagInput
@@ -91105,6 +93447,7 @@ export namespace Prisma {
     provider: $Enums.IntegrationProvider
     action: string
     status: string
+    externalId?: string | null
     attempts?: number
     errorMessage?: string | null
     createdAt?: Date | string
@@ -91118,6 +93461,7 @@ export namespace Prisma {
     provider: $Enums.IntegrationProvider
     action: string
     status: string
+    externalId?: string | null
     attempts?: number
     errorMessage?: string | null
     createdAt?: Date | string
@@ -91711,6 +94055,7 @@ export namespace Prisma {
     slug: string
     status?: $Enums.DisclosureCategoryStatus
     suppressionEvidence?: string | null
+    controlConfig?: NullableJsonNullValueInput | InputJsonValue
     advItemRef?: string | null
     advPage?: number | null
     description?: string | null
@@ -91723,6 +94068,7 @@ export namespace Prisma {
     slug: string
     status?: $Enums.DisclosureCategoryStatus
     suppressionEvidence?: string | null
+    controlConfig?: NullableJsonNullValueInput | InputJsonValue
     advItemRef?: string | null
     advPage?: number | null
     description?: string | null
@@ -91780,6 +94126,9 @@ export namespace Prisma {
     id?: string
     workspaceId: string
     versionType: $Enums.FirmProfileVersionType
+    versionNumber?: number | null
+    changeRationale?: string | null
+    supersededAt?: Date | string | null
     approvedByUserId?: string | null
     approvedAt?: Date | string
     snapshot: JsonNullValueInput | InputJsonValue
@@ -91789,6 +94138,9 @@ export namespace Prisma {
     id?: string
     workspaceId: string
     versionType: $Enums.FirmProfileVersionType
+    versionNumber?: number | null
+    changeRationale?: string | null
+    supersededAt?: Date | string | null
     approvedByUserId?: string | null
     approvedAt?: Date | string
     snapshot: JsonNullValueInput | InputJsonValue
@@ -91802,6 +94154,37 @@ export namespace Prisma {
   export type FirmProfileVersionCreateManyFirmProfileInputEnvelope = {
     data: FirmProfileVersionCreateManyFirmProfileInput | FirmProfileVersionCreateManyFirmProfileInput[]
     skipDuplicates?: boolean
+  }
+
+  export type ReviewPlaybookScheduleCreateWithoutFirmProfileInput = {
+    id?: string
+    workspaceId: string
+    cadence?: $Enums.ReviewPlaybookCadence
+    timezone?: string
+    reviewerUserIds?: ReviewPlaybookScheduleCreatereviewerUserIdsInput | string[]
+    notes?: string | null
+    preferScheduledReview?: boolean
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    deletedAt?: Date | string | null
+  }
+
+  export type ReviewPlaybookScheduleUncheckedCreateWithoutFirmProfileInput = {
+    id?: string
+    workspaceId: string
+    cadence?: $Enums.ReviewPlaybookCadence
+    timezone?: string
+    reviewerUserIds?: ReviewPlaybookScheduleCreatereviewerUserIdsInput | string[]
+    notes?: string | null
+    preferScheduledReview?: boolean
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    deletedAt?: Date | string | null
+  }
+
+  export type ReviewPlaybookScheduleCreateOrConnectWithoutFirmProfileInput = {
+    where: ReviewPlaybookScheduleWhereUniqueInput
+    create: XOR<ReviewPlaybookScheduleCreateWithoutFirmProfileInput, ReviewPlaybookScheduleUncheckedCreateWithoutFirmProfileInput>
   }
 
   export type WorkspaceUpsertWithoutFirmProfileInput = {
@@ -91944,6 +94327,7 @@ export namespace Prisma {
     slug?: StringFilter<"DisclosureCategory"> | string
     status?: EnumDisclosureCategoryStatusFilter<"DisclosureCategory"> | $Enums.DisclosureCategoryStatus
     suppressionEvidence?: StringNullableFilter<"DisclosureCategory"> | string | null
+    controlConfig?: JsonNullableFilter<"DisclosureCategory">
     advItemRef?: StringNullableFilter<"DisclosureCategory"> | string | null
     advPage?: IntNullableFilter<"DisclosureCategory"> | number | null
     description?: StringNullableFilter<"DisclosureCategory"> | string | null
@@ -92008,9 +94392,197 @@ export namespace Prisma {
     firmProfileId?: StringFilter<"FirmProfileVersion"> | string
     workspaceId?: StringFilter<"FirmProfileVersion"> | string
     versionType?: EnumFirmProfileVersionTypeFilter<"FirmProfileVersion"> | $Enums.FirmProfileVersionType
+    versionNumber?: IntNullableFilter<"FirmProfileVersion"> | number | null
+    changeRationale?: StringNullableFilter<"FirmProfileVersion"> | string | null
+    supersededAt?: DateTimeNullableFilter<"FirmProfileVersion"> | Date | string | null
     approvedByUserId?: StringNullableFilter<"FirmProfileVersion"> | string | null
     approvedAt?: DateTimeFilter<"FirmProfileVersion"> | Date | string
     snapshot?: JsonFilter<"FirmProfileVersion">
+  }
+
+  export type ReviewPlaybookScheduleUpsertWithoutFirmProfileInput = {
+    update: XOR<ReviewPlaybookScheduleUpdateWithoutFirmProfileInput, ReviewPlaybookScheduleUncheckedUpdateWithoutFirmProfileInput>
+    create: XOR<ReviewPlaybookScheduleCreateWithoutFirmProfileInput, ReviewPlaybookScheduleUncheckedCreateWithoutFirmProfileInput>
+    where?: ReviewPlaybookScheduleWhereInput
+  }
+
+  export type ReviewPlaybookScheduleUpdateToOneWithWhereWithoutFirmProfileInput = {
+    where?: ReviewPlaybookScheduleWhereInput
+    data: XOR<ReviewPlaybookScheduleUpdateWithoutFirmProfileInput, ReviewPlaybookScheduleUncheckedUpdateWithoutFirmProfileInput>
+  }
+
+  export type ReviewPlaybookScheduleUpdateWithoutFirmProfileInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    workspaceId?: StringFieldUpdateOperationsInput | string
+    cadence?: EnumReviewPlaybookCadenceFieldUpdateOperationsInput | $Enums.ReviewPlaybookCadence
+    timezone?: StringFieldUpdateOperationsInput | string
+    reviewerUserIds?: ReviewPlaybookScheduleUpdatereviewerUserIdsInput | string[]
+    notes?: NullableStringFieldUpdateOperationsInput | string | null
+    preferScheduledReview?: BoolFieldUpdateOperationsInput | boolean
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    deletedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  }
+
+  export type ReviewPlaybookScheduleUncheckedUpdateWithoutFirmProfileInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    workspaceId?: StringFieldUpdateOperationsInput | string
+    cadence?: EnumReviewPlaybookCadenceFieldUpdateOperationsInput | $Enums.ReviewPlaybookCadence
+    timezone?: StringFieldUpdateOperationsInput | string
+    reviewerUserIds?: ReviewPlaybookScheduleUpdatereviewerUserIdsInput | string[]
+    notes?: NullableStringFieldUpdateOperationsInput | string | null
+    preferScheduledReview?: BoolFieldUpdateOperationsInput | boolean
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    deletedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  }
+
+  export type FirmProfileCreateWithoutReviewScheduleInput = {
+    id?: string
+    status?: $Enums.FirmProfileStatus
+    crdNumber?: string | null
+    ccoName?: string | null
+    advFilingDate?: Date | string | null
+    aumUsd?: Decimal | DecimalJsLike | number | string | null
+    advDocumentUrl?: string | null
+    advDocumentKey?: string | null
+    riskFlags?: FirmProfileCreateriskFlagsInput | string[]
+    businessActivities?: string | null
+    registrationJurisdiction?: string | null
+    adviserRoles?: string | null
+    compensationArrangements?: string | null
+    clientTypes?: string | null
+    interactionTypes?: string | null
+    contextStatus?: $Enums.FirmContextStatus
+    contextVerifiedAt?: Date | string | null
+    contextVerifiedByUserId?: string | null
+    contextNotes?: string | null
+    setupCompletedAt?: Date | string | null
+    approvedAt?: Date | string | null
+    approvedByUserId?: string | null
+    publishedVersionNumber?: number
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    deletedAt?: Date | string | null
+    workspace: WorkspaceCreateNestedOneWithoutFirmProfileInput
+    disclosureCategories?: DisclosureCategoryCreateNestedManyWithoutFirmProfileInput
+    suppressionLogs?: SuppressionLogEntryCreateNestedManyWithoutFirmProfileInput
+    versions?: FirmProfileVersionCreateNestedManyWithoutFirmProfileInput
+  }
+
+  export type FirmProfileUncheckedCreateWithoutReviewScheduleInput = {
+    id?: string
+    workspaceId: string
+    status?: $Enums.FirmProfileStatus
+    crdNumber?: string | null
+    ccoName?: string | null
+    advFilingDate?: Date | string | null
+    aumUsd?: Decimal | DecimalJsLike | number | string | null
+    advDocumentUrl?: string | null
+    advDocumentKey?: string | null
+    riskFlags?: FirmProfileCreateriskFlagsInput | string[]
+    businessActivities?: string | null
+    registrationJurisdiction?: string | null
+    adviserRoles?: string | null
+    compensationArrangements?: string | null
+    clientTypes?: string | null
+    interactionTypes?: string | null
+    contextStatus?: $Enums.FirmContextStatus
+    contextVerifiedAt?: Date | string | null
+    contextVerifiedByUserId?: string | null
+    contextNotes?: string | null
+    setupCompletedAt?: Date | string | null
+    approvedAt?: Date | string | null
+    approvedByUserId?: string | null
+    publishedVersionNumber?: number
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    deletedAt?: Date | string | null
+    disclosureCategories?: DisclosureCategoryUncheckedCreateNestedManyWithoutFirmProfileInput
+    suppressionLogs?: SuppressionLogEntryUncheckedCreateNestedManyWithoutFirmProfileInput
+    versions?: FirmProfileVersionUncheckedCreateNestedManyWithoutFirmProfileInput
+  }
+
+  export type FirmProfileCreateOrConnectWithoutReviewScheduleInput = {
+    where: FirmProfileWhereUniqueInput
+    create: XOR<FirmProfileCreateWithoutReviewScheduleInput, FirmProfileUncheckedCreateWithoutReviewScheduleInput>
+  }
+
+  export type FirmProfileUpsertWithoutReviewScheduleInput = {
+    update: XOR<FirmProfileUpdateWithoutReviewScheduleInput, FirmProfileUncheckedUpdateWithoutReviewScheduleInput>
+    create: XOR<FirmProfileCreateWithoutReviewScheduleInput, FirmProfileUncheckedCreateWithoutReviewScheduleInput>
+    where?: FirmProfileWhereInput
+  }
+
+  export type FirmProfileUpdateToOneWithWhereWithoutReviewScheduleInput = {
+    where?: FirmProfileWhereInput
+    data: XOR<FirmProfileUpdateWithoutReviewScheduleInput, FirmProfileUncheckedUpdateWithoutReviewScheduleInput>
+  }
+
+  export type FirmProfileUpdateWithoutReviewScheduleInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    status?: EnumFirmProfileStatusFieldUpdateOperationsInput | $Enums.FirmProfileStatus
+    crdNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    ccoName?: NullableStringFieldUpdateOperationsInput | string | null
+    advFilingDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    aumUsd?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    advDocumentUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    advDocumentKey?: NullableStringFieldUpdateOperationsInput | string | null
+    riskFlags?: FirmProfileUpdateriskFlagsInput | string[]
+    businessActivities?: NullableStringFieldUpdateOperationsInput | string | null
+    registrationJurisdiction?: NullableStringFieldUpdateOperationsInput | string | null
+    adviserRoles?: NullableStringFieldUpdateOperationsInput | string | null
+    compensationArrangements?: NullableStringFieldUpdateOperationsInput | string | null
+    clientTypes?: NullableStringFieldUpdateOperationsInput | string | null
+    interactionTypes?: NullableStringFieldUpdateOperationsInput | string | null
+    contextStatus?: EnumFirmContextStatusFieldUpdateOperationsInput | $Enums.FirmContextStatus
+    contextVerifiedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    contextVerifiedByUserId?: NullableStringFieldUpdateOperationsInput | string | null
+    contextNotes?: NullableStringFieldUpdateOperationsInput | string | null
+    setupCompletedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    approvedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    approvedByUserId?: NullableStringFieldUpdateOperationsInput | string | null
+    publishedVersionNumber?: IntFieldUpdateOperationsInput | number
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    deletedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    workspace?: WorkspaceUpdateOneRequiredWithoutFirmProfileNestedInput
+    disclosureCategories?: DisclosureCategoryUpdateManyWithoutFirmProfileNestedInput
+    suppressionLogs?: SuppressionLogEntryUpdateManyWithoutFirmProfileNestedInput
+    versions?: FirmProfileVersionUpdateManyWithoutFirmProfileNestedInput
+  }
+
+  export type FirmProfileUncheckedUpdateWithoutReviewScheduleInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    workspaceId?: StringFieldUpdateOperationsInput | string
+    status?: EnumFirmProfileStatusFieldUpdateOperationsInput | $Enums.FirmProfileStatus
+    crdNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    ccoName?: NullableStringFieldUpdateOperationsInput | string | null
+    advFilingDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    aumUsd?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    advDocumentUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    advDocumentKey?: NullableStringFieldUpdateOperationsInput | string | null
+    riskFlags?: FirmProfileUpdateriskFlagsInput | string[]
+    businessActivities?: NullableStringFieldUpdateOperationsInput | string | null
+    registrationJurisdiction?: NullableStringFieldUpdateOperationsInput | string | null
+    adviserRoles?: NullableStringFieldUpdateOperationsInput | string | null
+    compensationArrangements?: NullableStringFieldUpdateOperationsInput | string | null
+    clientTypes?: NullableStringFieldUpdateOperationsInput | string | null
+    interactionTypes?: NullableStringFieldUpdateOperationsInput | string | null
+    contextStatus?: EnumFirmContextStatusFieldUpdateOperationsInput | $Enums.FirmContextStatus
+    contextVerifiedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    contextVerifiedByUserId?: NullableStringFieldUpdateOperationsInput | string | null
+    contextNotes?: NullableStringFieldUpdateOperationsInput | string | null
+    setupCompletedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    approvedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    approvedByUserId?: NullableStringFieldUpdateOperationsInput | string | null
+    publishedVersionNumber?: IntFieldUpdateOperationsInput | number
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    deletedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    disclosureCategories?: DisclosureCategoryUncheckedUpdateManyWithoutFirmProfileNestedInput
+    suppressionLogs?: SuppressionLogEntryUncheckedUpdateManyWithoutFirmProfileNestedInput
+    versions?: FirmProfileVersionUncheckedUpdateManyWithoutFirmProfileNestedInput
   }
 
   export type FirmProfileCreateWithoutDisclosureCategoriesInput = {
@@ -92023,15 +94595,27 @@ export namespace Prisma {
     advDocumentUrl?: string | null
     advDocumentKey?: string | null
     riskFlags?: FirmProfileCreateriskFlagsInput | string[]
+    businessActivities?: string | null
+    registrationJurisdiction?: string | null
+    adviserRoles?: string | null
+    compensationArrangements?: string | null
+    clientTypes?: string | null
+    interactionTypes?: string | null
+    contextStatus?: $Enums.FirmContextStatus
+    contextVerifiedAt?: Date | string | null
+    contextVerifiedByUserId?: string | null
+    contextNotes?: string | null
     setupCompletedAt?: Date | string | null
     approvedAt?: Date | string | null
     approvedByUserId?: string | null
+    publishedVersionNumber?: number
     createdAt?: Date | string
     updatedAt?: Date | string
     deletedAt?: Date | string | null
     workspace: WorkspaceCreateNestedOneWithoutFirmProfileInput
     suppressionLogs?: SuppressionLogEntryCreateNestedManyWithoutFirmProfileInput
     versions?: FirmProfileVersionCreateNestedManyWithoutFirmProfileInput
+    reviewSchedule?: ReviewPlaybookScheduleCreateNestedOneWithoutFirmProfileInput
   }
 
   export type FirmProfileUncheckedCreateWithoutDisclosureCategoriesInput = {
@@ -92045,14 +94629,26 @@ export namespace Prisma {
     advDocumentUrl?: string | null
     advDocumentKey?: string | null
     riskFlags?: FirmProfileCreateriskFlagsInput | string[]
+    businessActivities?: string | null
+    registrationJurisdiction?: string | null
+    adviserRoles?: string | null
+    compensationArrangements?: string | null
+    clientTypes?: string | null
+    interactionTypes?: string | null
+    contextStatus?: $Enums.FirmContextStatus
+    contextVerifiedAt?: Date | string | null
+    contextVerifiedByUserId?: string | null
+    contextNotes?: string | null
     setupCompletedAt?: Date | string | null
     approvedAt?: Date | string | null
     approvedByUserId?: string | null
+    publishedVersionNumber?: number
     createdAt?: Date | string
     updatedAt?: Date | string
     deletedAt?: Date | string | null
     suppressionLogs?: SuppressionLogEntryUncheckedCreateNestedManyWithoutFirmProfileInput
     versions?: FirmProfileVersionUncheckedCreateNestedManyWithoutFirmProfileInput
+    reviewSchedule?: ReviewPlaybookScheduleUncheckedCreateNestedOneWithoutFirmProfileInput
   }
 
   export type FirmProfileCreateOrConnectWithoutDisclosureCategoriesInput = {
@@ -92081,15 +94677,27 @@ export namespace Prisma {
     advDocumentUrl?: NullableStringFieldUpdateOperationsInput | string | null
     advDocumentKey?: NullableStringFieldUpdateOperationsInput | string | null
     riskFlags?: FirmProfileUpdateriskFlagsInput | string[]
+    businessActivities?: NullableStringFieldUpdateOperationsInput | string | null
+    registrationJurisdiction?: NullableStringFieldUpdateOperationsInput | string | null
+    adviserRoles?: NullableStringFieldUpdateOperationsInput | string | null
+    compensationArrangements?: NullableStringFieldUpdateOperationsInput | string | null
+    clientTypes?: NullableStringFieldUpdateOperationsInput | string | null
+    interactionTypes?: NullableStringFieldUpdateOperationsInput | string | null
+    contextStatus?: EnumFirmContextStatusFieldUpdateOperationsInput | $Enums.FirmContextStatus
+    contextVerifiedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    contextVerifiedByUserId?: NullableStringFieldUpdateOperationsInput | string | null
+    contextNotes?: NullableStringFieldUpdateOperationsInput | string | null
     setupCompletedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     approvedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     approvedByUserId?: NullableStringFieldUpdateOperationsInput | string | null
+    publishedVersionNumber?: IntFieldUpdateOperationsInput | number
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     deletedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     workspace?: WorkspaceUpdateOneRequiredWithoutFirmProfileNestedInput
     suppressionLogs?: SuppressionLogEntryUpdateManyWithoutFirmProfileNestedInput
     versions?: FirmProfileVersionUpdateManyWithoutFirmProfileNestedInput
+    reviewSchedule?: ReviewPlaybookScheduleUpdateOneWithoutFirmProfileNestedInput
   }
 
   export type FirmProfileUncheckedUpdateWithoutDisclosureCategoriesInput = {
@@ -92103,14 +94711,26 @@ export namespace Prisma {
     advDocumentUrl?: NullableStringFieldUpdateOperationsInput | string | null
     advDocumentKey?: NullableStringFieldUpdateOperationsInput | string | null
     riskFlags?: FirmProfileUpdateriskFlagsInput | string[]
+    businessActivities?: NullableStringFieldUpdateOperationsInput | string | null
+    registrationJurisdiction?: NullableStringFieldUpdateOperationsInput | string | null
+    adviserRoles?: NullableStringFieldUpdateOperationsInput | string | null
+    compensationArrangements?: NullableStringFieldUpdateOperationsInput | string | null
+    clientTypes?: NullableStringFieldUpdateOperationsInput | string | null
+    interactionTypes?: NullableStringFieldUpdateOperationsInput | string | null
+    contextStatus?: EnumFirmContextStatusFieldUpdateOperationsInput | $Enums.FirmContextStatus
+    contextVerifiedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    contextVerifiedByUserId?: NullableStringFieldUpdateOperationsInput | string | null
+    contextNotes?: NullableStringFieldUpdateOperationsInput | string | null
     setupCompletedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     approvedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     approvedByUserId?: NullableStringFieldUpdateOperationsInput | string | null
+    publishedVersionNumber?: IntFieldUpdateOperationsInput | number
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     deletedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     suppressionLogs?: SuppressionLogEntryUncheckedUpdateManyWithoutFirmProfileNestedInput
     versions?: FirmProfileVersionUncheckedUpdateManyWithoutFirmProfileNestedInput
+    reviewSchedule?: ReviewPlaybookScheduleUncheckedUpdateOneWithoutFirmProfileNestedInput
   }
 
   export type FirmProfileCreateWithoutSuppressionLogsInput = {
@@ -92123,15 +94743,27 @@ export namespace Prisma {
     advDocumentUrl?: string | null
     advDocumentKey?: string | null
     riskFlags?: FirmProfileCreateriskFlagsInput | string[]
+    businessActivities?: string | null
+    registrationJurisdiction?: string | null
+    adviserRoles?: string | null
+    compensationArrangements?: string | null
+    clientTypes?: string | null
+    interactionTypes?: string | null
+    contextStatus?: $Enums.FirmContextStatus
+    contextVerifiedAt?: Date | string | null
+    contextVerifiedByUserId?: string | null
+    contextNotes?: string | null
     setupCompletedAt?: Date | string | null
     approvedAt?: Date | string | null
     approvedByUserId?: string | null
+    publishedVersionNumber?: number
     createdAt?: Date | string
     updatedAt?: Date | string
     deletedAt?: Date | string | null
     workspace: WorkspaceCreateNestedOneWithoutFirmProfileInput
     disclosureCategories?: DisclosureCategoryCreateNestedManyWithoutFirmProfileInput
     versions?: FirmProfileVersionCreateNestedManyWithoutFirmProfileInput
+    reviewSchedule?: ReviewPlaybookScheduleCreateNestedOneWithoutFirmProfileInput
   }
 
   export type FirmProfileUncheckedCreateWithoutSuppressionLogsInput = {
@@ -92145,14 +94777,26 @@ export namespace Prisma {
     advDocumentUrl?: string | null
     advDocumentKey?: string | null
     riskFlags?: FirmProfileCreateriskFlagsInput | string[]
+    businessActivities?: string | null
+    registrationJurisdiction?: string | null
+    adviserRoles?: string | null
+    compensationArrangements?: string | null
+    clientTypes?: string | null
+    interactionTypes?: string | null
+    contextStatus?: $Enums.FirmContextStatus
+    contextVerifiedAt?: Date | string | null
+    contextVerifiedByUserId?: string | null
+    contextNotes?: string | null
     setupCompletedAt?: Date | string | null
     approvedAt?: Date | string | null
     approvedByUserId?: string | null
+    publishedVersionNumber?: number
     createdAt?: Date | string
     updatedAt?: Date | string
     deletedAt?: Date | string | null
     disclosureCategories?: DisclosureCategoryUncheckedCreateNestedManyWithoutFirmProfileInput
     versions?: FirmProfileVersionUncheckedCreateNestedManyWithoutFirmProfileInput
+    reviewSchedule?: ReviewPlaybookScheduleUncheckedCreateNestedOneWithoutFirmProfileInput
   }
 
   export type FirmProfileCreateOrConnectWithoutSuppressionLogsInput = {
@@ -92181,15 +94825,27 @@ export namespace Prisma {
     advDocumentUrl?: NullableStringFieldUpdateOperationsInput | string | null
     advDocumentKey?: NullableStringFieldUpdateOperationsInput | string | null
     riskFlags?: FirmProfileUpdateriskFlagsInput | string[]
+    businessActivities?: NullableStringFieldUpdateOperationsInput | string | null
+    registrationJurisdiction?: NullableStringFieldUpdateOperationsInput | string | null
+    adviserRoles?: NullableStringFieldUpdateOperationsInput | string | null
+    compensationArrangements?: NullableStringFieldUpdateOperationsInput | string | null
+    clientTypes?: NullableStringFieldUpdateOperationsInput | string | null
+    interactionTypes?: NullableStringFieldUpdateOperationsInput | string | null
+    contextStatus?: EnumFirmContextStatusFieldUpdateOperationsInput | $Enums.FirmContextStatus
+    contextVerifiedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    contextVerifiedByUserId?: NullableStringFieldUpdateOperationsInput | string | null
+    contextNotes?: NullableStringFieldUpdateOperationsInput | string | null
     setupCompletedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     approvedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     approvedByUserId?: NullableStringFieldUpdateOperationsInput | string | null
+    publishedVersionNumber?: IntFieldUpdateOperationsInput | number
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     deletedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     workspace?: WorkspaceUpdateOneRequiredWithoutFirmProfileNestedInput
     disclosureCategories?: DisclosureCategoryUpdateManyWithoutFirmProfileNestedInput
     versions?: FirmProfileVersionUpdateManyWithoutFirmProfileNestedInput
+    reviewSchedule?: ReviewPlaybookScheduleUpdateOneWithoutFirmProfileNestedInput
   }
 
   export type FirmProfileUncheckedUpdateWithoutSuppressionLogsInput = {
@@ -92203,14 +94859,26 @@ export namespace Prisma {
     advDocumentUrl?: NullableStringFieldUpdateOperationsInput | string | null
     advDocumentKey?: NullableStringFieldUpdateOperationsInput | string | null
     riskFlags?: FirmProfileUpdateriskFlagsInput | string[]
+    businessActivities?: NullableStringFieldUpdateOperationsInput | string | null
+    registrationJurisdiction?: NullableStringFieldUpdateOperationsInput | string | null
+    adviserRoles?: NullableStringFieldUpdateOperationsInput | string | null
+    compensationArrangements?: NullableStringFieldUpdateOperationsInput | string | null
+    clientTypes?: NullableStringFieldUpdateOperationsInput | string | null
+    interactionTypes?: NullableStringFieldUpdateOperationsInput | string | null
+    contextStatus?: EnumFirmContextStatusFieldUpdateOperationsInput | $Enums.FirmContextStatus
+    contextVerifiedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    contextVerifiedByUserId?: NullableStringFieldUpdateOperationsInput | string | null
+    contextNotes?: NullableStringFieldUpdateOperationsInput | string | null
     setupCompletedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     approvedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     approvedByUserId?: NullableStringFieldUpdateOperationsInput | string | null
+    publishedVersionNumber?: IntFieldUpdateOperationsInput | number
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     deletedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     disclosureCategories?: DisclosureCategoryUncheckedUpdateManyWithoutFirmProfileNestedInput
     versions?: FirmProfileVersionUncheckedUpdateManyWithoutFirmProfileNestedInput
+    reviewSchedule?: ReviewPlaybookScheduleUncheckedUpdateOneWithoutFirmProfileNestedInput
   }
 
   export type FirmProfileCreateWithoutVersionsInput = {
@@ -92223,15 +94891,27 @@ export namespace Prisma {
     advDocumentUrl?: string | null
     advDocumentKey?: string | null
     riskFlags?: FirmProfileCreateriskFlagsInput | string[]
+    businessActivities?: string | null
+    registrationJurisdiction?: string | null
+    adviserRoles?: string | null
+    compensationArrangements?: string | null
+    clientTypes?: string | null
+    interactionTypes?: string | null
+    contextStatus?: $Enums.FirmContextStatus
+    contextVerifiedAt?: Date | string | null
+    contextVerifiedByUserId?: string | null
+    contextNotes?: string | null
     setupCompletedAt?: Date | string | null
     approvedAt?: Date | string | null
     approvedByUserId?: string | null
+    publishedVersionNumber?: number
     createdAt?: Date | string
     updatedAt?: Date | string
     deletedAt?: Date | string | null
     workspace: WorkspaceCreateNestedOneWithoutFirmProfileInput
     disclosureCategories?: DisclosureCategoryCreateNestedManyWithoutFirmProfileInput
     suppressionLogs?: SuppressionLogEntryCreateNestedManyWithoutFirmProfileInput
+    reviewSchedule?: ReviewPlaybookScheduleCreateNestedOneWithoutFirmProfileInput
   }
 
   export type FirmProfileUncheckedCreateWithoutVersionsInput = {
@@ -92245,14 +94925,26 @@ export namespace Prisma {
     advDocumentUrl?: string | null
     advDocumentKey?: string | null
     riskFlags?: FirmProfileCreateriskFlagsInput | string[]
+    businessActivities?: string | null
+    registrationJurisdiction?: string | null
+    adviserRoles?: string | null
+    compensationArrangements?: string | null
+    clientTypes?: string | null
+    interactionTypes?: string | null
+    contextStatus?: $Enums.FirmContextStatus
+    contextVerifiedAt?: Date | string | null
+    contextVerifiedByUserId?: string | null
+    contextNotes?: string | null
     setupCompletedAt?: Date | string | null
     approvedAt?: Date | string | null
     approvedByUserId?: string | null
+    publishedVersionNumber?: number
     createdAt?: Date | string
     updatedAt?: Date | string
     deletedAt?: Date | string | null
     disclosureCategories?: DisclosureCategoryUncheckedCreateNestedManyWithoutFirmProfileInput
     suppressionLogs?: SuppressionLogEntryUncheckedCreateNestedManyWithoutFirmProfileInput
+    reviewSchedule?: ReviewPlaybookScheduleUncheckedCreateNestedOneWithoutFirmProfileInput
   }
 
   export type FirmProfileCreateOrConnectWithoutVersionsInput = {
@@ -92281,15 +94973,27 @@ export namespace Prisma {
     advDocumentUrl?: NullableStringFieldUpdateOperationsInput | string | null
     advDocumentKey?: NullableStringFieldUpdateOperationsInput | string | null
     riskFlags?: FirmProfileUpdateriskFlagsInput | string[]
+    businessActivities?: NullableStringFieldUpdateOperationsInput | string | null
+    registrationJurisdiction?: NullableStringFieldUpdateOperationsInput | string | null
+    adviserRoles?: NullableStringFieldUpdateOperationsInput | string | null
+    compensationArrangements?: NullableStringFieldUpdateOperationsInput | string | null
+    clientTypes?: NullableStringFieldUpdateOperationsInput | string | null
+    interactionTypes?: NullableStringFieldUpdateOperationsInput | string | null
+    contextStatus?: EnumFirmContextStatusFieldUpdateOperationsInput | $Enums.FirmContextStatus
+    contextVerifiedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    contextVerifiedByUserId?: NullableStringFieldUpdateOperationsInput | string | null
+    contextNotes?: NullableStringFieldUpdateOperationsInput | string | null
     setupCompletedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     approvedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     approvedByUserId?: NullableStringFieldUpdateOperationsInput | string | null
+    publishedVersionNumber?: IntFieldUpdateOperationsInput | number
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     deletedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     workspace?: WorkspaceUpdateOneRequiredWithoutFirmProfileNestedInput
     disclosureCategories?: DisclosureCategoryUpdateManyWithoutFirmProfileNestedInput
     suppressionLogs?: SuppressionLogEntryUpdateManyWithoutFirmProfileNestedInput
+    reviewSchedule?: ReviewPlaybookScheduleUpdateOneWithoutFirmProfileNestedInput
   }
 
   export type FirmProfileUncheckedUpdateWithoutVersionsInput = {
@@ -92303,14 +95007,26 @@ export namespace Prisma {
     advDocumentUrl?: NullableStringFieldUpdateOperationsInput | string | null
     advDocumentKey?: NullableStringFieldUpdateOperationsInput | string | null
     riskFlags?: FirmProfileUpdateriskFlagsInput | string[]
+    businessActivities?: NullableStringFieldUpdateOperationsInput | string | null
+    registrationJurisdiction?: NullableStringFieldUpdateOperationsInput | string | null
+    adviserRoles?: NullableStringFieldUpdateOperationsInput | string | null
+    compensationArrangements?: NullableStringFieldUpdateOperationsInput | string | null
+    clientTypes?: NullableStringFieldUpdateOperationsInput | string | null
+    interactionTypes?: NullableStringFieldUpdateOperationsInput | string | null
+    contextStatus?: EnumFirmContextStatusFieldUpdateOperationsInput | $Enums.FirmContextStatus
+    contextVerifiedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    contextVerifiedByUserId?: NullableStringFieldUpdateOperationsInput | string | null
+    contextNotes?: NullableStringFieldUpdateOperationsInput | string | null
     setupCompletedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     approvedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     approvedByUserId?: NullableStringFieldUpdateOperationsInput | string | null
+    publishedVersionNumber?: IntFieldUpdateOperationsInput | number
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     deletedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     disclosureCategories?: DisclosureCategoryUncheckedUpdateManyWithoutFirmProfileNestedInput
     suppressionLogs?: SuppressionLogEntryUncheckedUpdateManyWithoutFirmProfileNestedInput
+    reviewSchedule?: ReviewPlaybookScheduleUncheckedUpdateOneWithoutFirmProfileNestedInput
   }
 
   export type WorkspaceCreateWithoutClientsInput = {
@@ -95485,6 +98201,7 @@ export namespace Prisma {
     reviewDueAt?: Date | string | null
     materiality?: $Enums.FindingMateriality | null
     policyMappingCode?: string | null
+    playbookVersionId?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     meeting?: MeetingCreateNestedOneWithoutFlagsInput
@@ -95521,6 +98238,7 @@ export namespace Prisma {
     reviewDueAt?: Date | string | null
     materiality?: $Enums.FindingMateriality | null
     policyMappingCode?: string | null
+    playbookVersionId?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     resolutionRecord?: ResolutionRecordUncheckedCreateNestedOneWithoutFlagInput
@@ -96600,6 +99318,7 @@ export namespace Prisma {
     firmName?: string | null
     role?: string | null
     detailedReviewRequested?: boolean
+    evidenceReviewRequestedAt?: Date | string | null
     emailSentAt?: Date | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -96611,6 +99330,7 @@ export namespace Prisma {
     firmName?: string | null
     role?: string | null
     detailedReviewRequested?: boolean
+    evidenceReviewRequestedAt?: Date | string | null
     emailSentAt?: Date | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -96638,6 +99358,7 @@ export namespace Prisma {
     firmName?: NullableStringFieldUpdateOperationsInput | string | null
     role?: NullableStringFieldUpdateOperationsInput | string | null
     detailedReviewRequested?: BoolFieldUpdateOperationsInput | boolean
+    evidenceReviewRequestedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     emailSentAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -96649,6 +99370,7 @@ export namespace Prisma {
     firmName?: NullableStringFieldUpdateOperationsInput | string | null
     role?: NullableStringFieldUpdateOperationsInput | string | null
     detailedReviewRequested?: BoolFieldUpdateOperationsInput | boolean
+    evidenceReviewRequestedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     emailSentAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -96871,6 +99593,7 @@ export namespace Prisma {
     reviewDueAt?: Date | string | null
     materiality?: $Enums.FindingMateriality | null
     policyMappingCode?: string | null
+    playbookVersionId?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
   }
@@ -97415,6 +100138,7 @@ export namespace Prisma {
     reviewDueAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     materiality?: NullableEnumFindingMaterialityFieldUpdateOperationsInput | $Enums.FindingMateriality | null
     policyMappingCode?: NullableStringFieldUpdateOperationsInput | string | null
+    playbookVersionId?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     meeting?: MeetingUpdateOneWithoutFlagsNestedInput
@@ -97451,6 +100175,7 @@ export namespace Prisma {
     reviewDueAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     materiality?: NullableEnumFindingMaterialityFieldUpdateOperationsInput | $Enums.FindingMateriality | null
     policyMappingCode?: NullableStringFieldUpdateOperationsInput | string | null
+    playbookVersionId?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     resolutionRecord?: ResolutionRecordUncheckedUpdateOneWithoutFlagNestedInput
@@ -97483,6 +100208,7 @@ export namespace Prisma {
     reviewDueAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     materiality?: NullableEnumFindingMaterialityFieldUpdateOperationsInput | $Enums.FindingMateriality | null
     policyMappingCode?: NullableStringFieldUpdateOperationsInput | string | null
+    playbookVersionId?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
@@ -98330,6 +101056,7 @@ export namespace Prisma {
     reviewDueAt?: Date | string | null
     materiality?: $Enums.FindingMateriality | null
     policyMappingCode?: string | null
+    playbookVersionId?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
   }
@@ -98357,6 +101084,7 @@ export namespace Prisma {
     provider: $Enums.IntegrationProvider
     action: string
     status: string
+    externalId?: string | null
     attempts?: number
     errorMessage?: string | null
     createdAt?: Date | string
@@ -98514,6 +101242,7 @@ export namespace Prisma {
     reviewDueAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     materiality?: NullableEnumFindingMaterialityFieldUpdateOperationsInput | $Enums.FindingMateriality | null
     policyMappingCode?: NullableStringFieldUpdateOperationsInput | string | null
+    playbookVersionId?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     communication?: CommunicationUpdateOneWithoutFlagsNestedInput
@@ -98550,6 +101279,7 @@ export namespace Prisma {
     reviewDueAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     materiality?: NullableEnumFindingMaterialityFieldUpdateOperationsInput | $Enums.FindingMateriality | null
     policyMappingCode?: NullableStringFieldUpdateOperationsInput | string | null
+    playbookVersionId?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     resolutionRecord?: ResolutionRecordUncheckedUpdateOneWithoutFlagNestedInput
@@ -98582,6 +101312,7 @@ export namespace Prisma {
     reviewDueAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     materiality?: NullableEnumFindingMaterialityFieldUpdateOperationsInput | $Enums.FindingMateriality | null
     policyMappingCode?: NullableStringFieldUpdateOperationsInput | string | null
+    playbookVersionId?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
@@ -98648,6 +101379,7 @@ export namespace Prisma {
     provider?: EnumIntegrationProviderFieldUpdateOperationsInput | $Enums.IntegrationProvider
     action?: StringFieldUpdateOperationsInput | string
     status?: StringFieldUpdateOperationsInput | string
+    externalId?: NullableStringFieldUpdateOperationsInput | string | null
     attempts?: IntFieldUpdateOperationsInput | number
     errorMessage?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -98661,6 +101393,7 @@ export namespace Prisma {
     provider?: EnumIntegrationProviderFieldUpdateOperationsInput | $Enums.IntegrationProvider
     action?: StringFieldUpdateOperationsInput | string
     status?: StringFieldUpdateOperationsInput | string
+    externalId?: NullableStringFieldUpdateOperationsInput | string | null
     attempts?: IntFieldUpdateOperationsInput | number
     errorMessage?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -98673,6 +101406,7 @@ export namespace Prisma {
     provider?: EnumIntegrationProviderFieldUpdateOperationsInput | $Enums.IntegrationProvider
     action?: StringFieldUpdateOperationsInput | string
     status?: StringFieldUpdateOperationsInput | string
+    externalId?: NullableStringFieldUpdateOperationsInput | string | null
     attempts?: IntFieldUpdateOperationsInput | number
     errorMessage?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -99302,6 +102036,7 @@ export namespace Prisma {
     reviewDueAt?: Date | string | null
     materiality?: $Enums.FindingMateriality | null
     policyMappingCode?: string | null
+    playbookVersionId?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
   }
@@ -99333,6 +102068,7 @@ export namespace Prisma {
     reviewDueAt?: Date | string | null
     materiality?: $Enums.FindingMateriality | null
     policyMappingCode?: string | null
+    playbookVersionId?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
   }
@@ -100037,6 +102773,7 @@ export namespace Prisma {
     reviewDueAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     materiality?: NullableEnumFindingMaterialityFieldUpdateOperationsInput | $Enums.FindingMateriality | null
     policyMappingCode?: NullableStringFieldUpdateOperationsInput | string | null
+    playbookVersionId?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     meeting?: MeetingUpdateOneWithoutFlagsNestedInput
@@ -100073,6 +102810,7 @@ export namespace Prisma {
     reviewDueAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     materiality?: NullableEnumFindingMaterialityFieldUpdateOperationsInput | $Enums.FindingMateriality | null
     policyMappingCode?: NullableStringFieldUpdateOperationsInput | string | null
+    playbookVersionId?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     resolutionRecord?: ResolutionRecordUncheckedUpdateOneWithoutFlagNestedInput
@@ -100105,6 +102843,7 @@ export namespace Prisma {
     reviewDueAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     materiality?: NullableEnumFindingMaterialityFieldUpdateOperationsInput | $Enums.FindingMateriality | null
     policyMappingCode?: NullableStringFieldUpdateOperationsInput | string | null
+    playbookVersionId?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
@@ -100132,6 +102871,7 @@ export namespace Prisma {
     reviewDueAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     materiality?: NullableEnumFindingMaterialityFieldUpdateOperationsInput | $Enums.FindingMateriality | null
     policyMappingCode?: NullableStringFieldUpdateOperationsInput | string | null
+    playbookVersionId?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     meeting?: MeetingUpdateOneWithoutFlagsNestedInput
@@ -100168,6 +102908,7 @@ export namespace Prisma {
     reviewDueAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     materiality?: NullableEnumFindingMaterialityFieldUpdateOperationsInput | $Enums.FindingMateriality | null
     policyMappingCode?: NullableStringFieldUpdateOperationsInput | string | null
+    playbookVersionId?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     resolutionRecord?: ResolutionRecordUncheckedUpdateOneWithoutFlagNestedInput
@@ -100200,6 +102941,7 @@ export namespace Prisma {
     reviewDueAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     materiality?: NullableEnumFindingMaterialityFieldUpdateOperationsInput | $Enums.FindingMateriality | null
     policyMappingCode?: NullableStringFieldUpdateOperationsInput | string | null
+    playbookVersionId?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
@@ -100279,6 +103021,7 @@ export namespace Prisma {
     provider: $Enums.IntegrationProvider
     action: string
     status: string
+    externalId?: string | null
     attempts?: number
     errorMessage?: string | null
     createdAt?: Date | string
@@ -100290,6 +103033,7 @@ export namespace Prisma {
     provider?: EnumIntegrationProviderFieldUpdateOperationsInput | $Enums.IntegrationProvider
     action?: StringFieldUpdateOperationsInput | string
     status?: StringFieldUpdateOperationsInput | string
+    externalId?: NullableStringFieldUpdateOperationsInput | string | null
     attempts?: IntFieldUpdateOperationsInput | number
     errorMessage?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -100303,6 +103047,7 @@ export namespace Prisma {
     provider?: EnumIntegrationProviderFieldUpdateOperationsInput | $Enums.IntegrationProvider
     action?: StringFieldUpdateOperationsInput | string
     status?: StringFieldUpdateOperationsInput | string
+    externalId?: NullableStringFieldUpdateOperationsInput | string | null
     attempts?: IntFieldUpdateOperationsInput | number
     errorMessage?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -100315,6 +103060,7 @@ export namespace Prisma {
     provider?: EnumIntegrationProviderFieldUpdateOperationsInput | $Enums.IntegrationProvider
     action?: StringFieldUpdateOperationsInput | string
     status?: StringFieldUpdateOperationsInput | string
+    externalId?: NullableStringFieldUpdateOperationsInput | string | null
     attempts?: IntFieldUpdateOperationsInput | number
     errorMessage?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -100326,6 +103072,7 @@ export namespace Prisma {
     slug: string
     status?: $Enums.DisclosureCategoryStatus
     suppressionEvidence?: string | null
+    controlConfig?: NullableJsonNullValueInput | InputJsonValue
     advItemRef?: string | null
     advPage?: number | null
     description?: string | null
@@ -100350,6 +103097,9 @@ export namespace Prisma {
     id?: string
     workspaceId: string
     versionType: $Enums.FirmProfileVersionType
+    versionNumber?: number | null
+    changeRationale?: string | null
+    supersededAt?: Date | string | null
     approvedByUserId?: string | null
     approvedAt?: Date | string
     snapshot: JsonNullValueInput | InputJsonValue
@@ -100360,6 +103110,7 @@ export namespace Prisma {
     slug?: StringFieldUpdateOperationsInput | string
     status?: EnumDisclosureCategoryStatusFieldUpdateOperationsInput | $Enums.DisclosureCategoryStatus
     suppressionEvidence?: NullableStringFieldUpdateOperationsInput | string | null
+    controlConfig?: NullableJsonNullValueInput | InputJsonValue
     advItemRef?: NullableStringFieldUpdateOperationsInput | string | null
     advPage?: NullableIntFieldUpdateOperationsInput | number | null
     description?: NullableStringFieldUpdateOperationsInput | string | null
@@ -100372,6 +103123,7 @@ export namespace Prisma {
     slug?: StringFieldUpdateOperationsInput | string
     status?: EnumDisclosureCategoryStatusFieldUpdateOperationsInput | $Enums.DisclosureCategoryStatus
     suppressionEvidence?: NullableStringFieldUpdateOperationsInput | string | null
+    controlConfig?: NullableJsonNullValueInput | InputJsonValue
     advItemRef?: NullableStringFieldUpdateOperationsInput | string | null
     advPage?: NullableIntFieldUpdateOperationsInput | number | null
     description?: NullableStringFieldUpdateOperationsInput | string | null
@@ -100384,6 +103136,7 @@ export namespace Prisma {
     slug?: StringFieldUpdateOperationsInput | string
     status?: EnumDisclosureCategoryStatusFieldUpdateOperationsInput | $Enums.DisclosureCategoryStatus
     suppressionEvidence?: NullableStringFieldUpdateOperationsInput | string | null
+    controlConfig?: NullableJsonNullValueInput | InputJsonValue
     advItemRef?: NullableStringFieldUpdateOperationsInput | string | null
     advPage?: NullableIntFieldUpdateOperationsInput | number | null
     description?: NullableStringFieldUpdateOperationsInput | string | null
@@ -100434,6 +103187,9 @@ export namespace Prisma {
     id?: StringFieldUpdateOperationsInput | string
     workspaceId?: StringFieldUpdateOperationsInput | string
     versionType?: EnumFirmProfileVersionTypeFieldUpdateOperationsInput | $Enums.FirmProfileVersionType
+    versionNumber?: NullableIntFieldUpdateOperationsInput | number | null
+    changeRationale?: NullableStringFieldUpdateOperationsInput | string | null
+    supersededAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     approvedByUserId?: NullableStringFieldUpdateOperationsInput | string | null
     approvedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     snapshot?: JsonNullValueInput | InputJsonValue
@@ -100443,6 +103199,9 @@ export namespace Prisma {
     id?: StringFieldUpdateOperationsInput | string
     workspaceId?: StringFieldUpdateOperationsInput | string
     versionType?: EnumFirmProfileVersionTypeFieldUpdateOperationsInput | $Enums.FirmProfileVersionType
+    versionNumber?: NullableIntFieldUpdateOperationsInput | number | null
+    changeRationale?: NullableStringFieldUpdateOperationsInput | string | null
+    supersededAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     approvedByUserId?: NullableStringFieldUpdateOperationsInput | string | null
     approvedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     snapshot?: JsonNullValueInput | InputJsonValue
@@ -100452,6 +103211,9 @@ export namespace Prisma {
     id?: StringFieldUpdateOperationsInput | string
     workspaceId?: StringFieldUpdateOperationsInput | string
     versionType?: EnumFirmProfileVersionTypeFieldUpdateOperationsInput | $Enums.FirmProfileVersionType
+    versionNumber?: NullableIntFieldUpdateOperationsInput | number | null
+    changeRationale?: NullableStringFieldUpdateOperationsInput | string | null
+    supersededAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     approvedByUserId?: NullableStringFieldUpdateOperationsInput | string | null
     approvedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     snapshot?: JsonNullValueInput | InputJsonValue
@@ -101112,6 +103874,7 @@ export namespace Prisma {
     reviewDueAt?: Date | string | null
     materiality?: $Enums.FindingMateriality | null
     policyMappingCode?: string | null
+    playbookVersionId?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
   }
@@ -101175,6 +103938,7 @@ export namespace Prisma {
     reviewDueAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     materiality?: NullableEnumFindingMaterialityFieldUpdateOperationsInput | $Enums.FindingMateriality | null
     policyMappingCode?: NullableStringFieldUpdateOperationsInput | string | null
+    playbookVersionId?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     meeting?: MeetingUpdateOneWithoutFlagsNestedInput
@@ -101211,6 +103975,7 @@ export namespace Prisma {
     reviewDueAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     materiality?: NullableEnumFindingMaterialityFieldUpdateOperationsInput | $Enums.FindingMateriality | null
     policyMappingCode?: NullableStringFieldUpdateOperationsInput | string | null
+    playbookVersionId?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     resolutionRecord?: ResolutionRecordUncheckedUpdateOneWithoutFlagNestedInput
@@ -101243,6 +104008,7 @@ export namespace Prisma {
     reviewDueAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     materiality?: NullableEnumFindingMaterialityFieldUpdateOperationsInput | $Enums.FindingMateriality | null
     policyMappingCode?: NullableStringFieldUpdateOperationsInput | string | null
+    playbookVersionId?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }

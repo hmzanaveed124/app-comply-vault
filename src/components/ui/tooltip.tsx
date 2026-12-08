@@ -39,6 +39,7 @@ function Tooltip({
       defaultOpen={defaultOpen}
       onOpenChange={onOpenChange}
       mouseEnterDelay={(delayDuration ?? delay) / 1000}
+      trigger={["hover", "focus"]}
       placement={side}
       classNames={{ container: content?.props.className }}
     >

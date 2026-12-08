@@ -264,6 +264,13 @@ function toFindingDto(
       tab: filters.inboxTab ?? DEFAULT_INBOX_TAB,
       focus: row.id,
     }),
+    meetingId: row.meeting?.id ?? null,
+    sourceHref: row.meeting
+      ? `/meetings/${row.meeting.id}`
+      : row.communication?.thread
+        ? `/communications/threads/${row.communication.thread.id}`
+        : null,
+    escalatedAt: row.escalatedAt?.toISOString() ?? null,
   };
 }
 

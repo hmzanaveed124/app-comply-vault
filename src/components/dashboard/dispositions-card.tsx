@@ -17,16 +17,13 @@ export function DispositionsCard({
     { label: "Escalated", count: dispositions.escalated, color: "var(--cv-semantic-danger)" },
   ];
   const max = Math.max(1, ...rows.map((r) => r.count));
-
-  const trendLabel =
-    dispositions.trending === "down"
-      ? "trending down"
-      : dispositions.trending === "up"
-        ? "trending up"
-        : "steady";
+  const total = rows.reduce((sum, r) => sum + r.count, 0);
 
   return (
-    <DashboardCard title={`Dispositions · ${rangeLabel}`}>
+    <DashboardCard
+      title={`Dispositions · ${rangeLabel}`}
+      description="Reviewer decisions recorded on findings in this period."
+    >
       {rows.map((r) => (
         <div key={r.label} className="mb-[11px] grid grid-cols-[82px_1fr_28px] items-center gap-2.5">
           <span className="text-[11.5px] text-text-primary">{r.label}</span>
@@ -41,9 +38,9 @@ export function DispositionsCard({
           </span>
         </div>
       ))}
-      <div className="mt-[13px] border-t border-surface-border pt-3 text-[11.5px] text-text-secondary">
-        False-positive rate <b className="text-text-primary">{dispositions.falsePositiveRate}%</b> ·{" "}
-        {trendLabel}
+      <div className="mt-[13px] border-t border-surface-border pt-3 text-[12px] text-text-secondary">
+        <b className="tabular-nums text-text-primary">{total}</b> disposition{total === 1 ? "" : "s"}{" "}
+        recorded. A dismissal records a reviewer decision; it isn&apos;t a measured accuracy rate.
       </div>
     </DashboardCard>
   );

@@ -2,40 +2,65 @@ import { theme, type ThemeConfig } from "antd";
 export type ThemeMode = "light" | "dark";
 /** Edit this object to restyle ComplyVault everywhere. */
 export const designSystem = {
-  brand: "#117a4b",
+  brand: "#087f5b",
+  brandHover: "#066b4d",
+  brandActive: "#05593f",
   fontFamily: "var(--font-dm-sans), ui-sans-serif, system-ui, sans-serif",
   fontSize: 14,
-  borderRadius: 10,
+  /** Control radius (buttons, inputs). Cards use `cardRadius`. */
+  borderRadius: 8,
+  cardRadius: 14,
   controlHeight: 36,
-  sidebar: {
-    bg: "#082f1c",
-    surface: "#0d3d24",
-    border: "#134a2e",
-    activeBorder: "#1a5c3a",
-    muted: "#5a9b78",
-    text: "#8bbfa3",
-    textLight: "#c8e6d5",
-    textBright: "#e8f5ee",
-    hairline: "rgba(232,245,238,.12)",
-    openBorder: "#2dd881",
-  },
+  /** Spacing scale in px — maps to Tailwind 1/2/3/4/6/8/12. */
+  space: [4, 8, 12, 16, 24, 32, 48],
+  motionMs: 150,
   light: {
-    page: "#f7f9f8",
+    page: "#f7f8fa",
     card: "#ffffff",
-    text: "#0f172a",
-    secondary: "#64748b",
-    muted: "#94a3b8",
-    border: "#e2e8f0",
+    text: "#182321",
+    secondary: "#596963",
+    muted: "#66756f",
+    border: "#e7ebef",
+    selected: "#e8f4ed",
+    selectedText: "#066b4d",
+    briefing: "#f0f8f3",
+    sidebar: {
+      bg: "#f2f5f3",
+      surface: "#e8edea",
+      border: "#e3e8e5",
+      activeBorder: "#cfe3d7",
+      muted: "#66756f",
+      text: "#3c4a45",
+      textLight: "#182321",
+      textBright: "#182321",
+      hairline: "#e3e8e5",
+      openBorder: "#087f5b",
+    },
   },
   dark: {
     page: "#101714",
     card: "#17231d",
     text: "#edf5ef",
     secondary: "#adc0b4",
-    muted: "#81988a",
+    muted: "#93a89b",
     border: "#304438",
+    selected: "rgba(46, 179, 128, 0.16)",
+    selectedText: "#7fdcb4",
+    briefing: "#15271d",
+    sidebar: {
+      bg: "#121b17",
+      surface: "#1b2822",
+      border: "#26352d",
+      activeBorder: "#2f5a44",
+      muted: "#93a89b",
+      text: "#b9c8c0",
+      textLight: "#edf5ef",
+      textBright: "#edf5ef",
+      hairline: "#26352d",
+      openBorder: "#7fdcb4",
+    },
   },
-  layout: { sidebarWidth: 244, sidebarCollapsedWidth: 76, headerHeight: 56 },
+  layout: { sidebarWidth: 240, sidebarCollapsedWidth: 68, headerHeight: 56 },
 } as const;
 export function createAppTheme(mode: ThemeMode = "light"): ThemeConfig {
   const p = designSystem[mode];
@@ -44,7 +69,13 @@ export function createAppTheme(mode: ThemeMode = "light"): ThemeConfig {
     cssVar: { key: "complyvault" },
     token: {
       colorPrimary: designSystem.brand,
-      colorSuccess: "#22c55e",
+      ...(mode === "light"
+        ? {
+            colorPrimaryHover: designSystem.brandHover,
+            colorPrimaryActive: designSystem.brandActive,
+          }
+        : {}),
+      colorSuccess: "#16a34a",
       colorWarning: "#d97706",
       colorError: "#ef4444",
       colorInfo: "#2563eb",
@@ -59,28 +90,35 @@ export function createAppTheme(mode: ThemeMode = "light"): ThemeConfig {
       fontFamily: designSystem.fontFamily,
       fontSize: designSystem.fontSize,
       borderRadius: designSystem.borderRadius,
+      borderRadiusLG: designSystem.cardRadius,
       controlHeight: designSystem.controlHeight,
+      motionDurationMid: `${designSystem.motionMs / 1000}s`,
     },
     components: {
       Button: { fontWeight: 500, primaryShadow: "none" },
       Card: { bodyPadding: 24, headerFontSize: 16 },
       Table: {
         headerBg: p.page,
-        rowHoverBg: mode === "dark" ? "#203328" : "#f0f7f3",
+        rowHoverBg: mode === "dark" ? "#203328" : "#f3f8f5",
       },
       Layout: {
         bodyBg: p.page,
         headerBg: p.card,
-        siderBg: designSystem.sidebar.bg,
+        siderBg: p.sidebar.bg,
       },
-      Modal: { borderRadiusLG: designSystem.borderRadius + 4 },
+      Modal: { borderRadiusLG: designSystem.cardRadius },
+      Drawer: { footerPaddingBlock: 12, footerPaddingInline: 16 },
+      Tooltip: { borderRadius: designSystem.borderRadius },
     },
   };
 }
+/** Fixed dark emerald for high-emphasis surfaces that render white text. */
+const STRONG_SURFACE = "#0b3324";
 /** Semantic CSS variables for custom layouts, portals and existing utilities. */
 export function getThemeVariables(mode: ThemeMode): Record<string, string> {
   const t = theme.getDesignToken(createAppTheme(mode));
-  const s = designSystem.sidebar;
+  const p = designSystem[mode];
+  const s = p.sidebar;
   const vars: Record<string, string | number> = {
     background: t.colorBgLayout,
     foreground: t.colorText,
@@ -115,7 +153,12 @@ export function getThemeVariables(mode: ThemeMode): Record<string, string> {
     "cv-brand-mid": t.colorPrimaryHover,
     "cv-brand-dark": t.colorPrimaryActive,
     "cv-brand-glow": t.colorPrimaryBgHover,
-    "cv-surface-strong": designSystem.sidebar.bg,
+    "cv-surface-strong": STRONG_SURFACE,
+    "cv-selected": p.selected,
+    "cv-selected-text": p.selectedText,
+    "cv-briefing": p.briefing,
+    "cv-radius-card": `${designSystem.cardRadius}px`,
+    "cv-motion": `${designSystem.motionMs}ms`,
     "cv-surface-page": t.colorBgLayout,
     "cv-surface-card": t.colorBgContainer,
     "cv-surface-hover": t.colorFillQuaternary,
@@ -168,6 +211,7 @@ export function getThemeVariables(mode: ThemeMode): Record<string, string> {
     "cv-sidebar-text-bright": s.textBright,
     "cv-sidebar-hairline": s.hairline,
     "cv-sidebar-open-border": s.openBorder,
+    "cv-sidebar-edge": s.border,
     "cv-sidebar-width": `${designSystem.layout.sidebarWidth}px`,
     "cv-sidebar-collapsed-width": `${designSystem.layout.sidebarCollapsedWidth}px`,
     "cv-header-height": `${designSystem.layout.headerHeight}px`,

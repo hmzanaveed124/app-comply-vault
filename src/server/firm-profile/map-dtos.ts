@@ -2,6 +2,8 @@ import { parseContextualControl } from "~/lib/contextual-control";
 import type {
   DisclosureCategory,
   FirmProfile,
+  FirmProfileVersion,
+  ReviewPlaybookSchedule,
 } from "../../../generated/prisma";
 import {
   getCategoryBySlug,
@@ -10,6 +12,8 @@ import {
 import type {
   DisclosureCategoryDto,
   FirmProfileDto,
+  FirmProfileVersionDto,
+  ReviewPlaybookScheduleDto,
   SuppressionLogEntryDto,
 } from "~/lib/firm-profile-types";
 
@@ -30,6 +34,21 @@ export function mapFirmProfileDto(
     approvedAt: profile.approvedAt?.toISOString() ?? null,
     approvedByUserId: profile.approvedByUserId,
     needsReapproval: false,
+    publishedVersionNumber: profile.publishedVersionNumber ?? 0,
+    context: {
+      businessActivities: profile.businessActivities,
+      registrationJurisdiction: profile.registrationJurisdiction,
+      adviserRoles: profile.adviserRoles,
+      compensationArrangements: profile.compensationArrangements,
+      clientTypes: profile.clientTypes,
+      interactionTypes: profile.interactionTypes,
+      contextStatus: profile.contextStatus,
+      contextVerifiedAt: profile.contextVerifiedAt?.toISOString() ?? null,
+      contextVerifiedByUserId: profile.contextVerifiedByUserId,
+      contextNotes: profile.contextNotes,
+      advDocumentUrl: profile.advDocumentUrl,
+      advFilingDate: profile.advFilingDate?.toISOString() ?? null,
+    },
   };
 }
 
@@ -37,6 +56,7 @@ export function mapDisclosureCategoryDto(
   cat: DisclosureCategory,
 ): DisclosureCategoryDto {
   const def = getCategoryBySlug(cat.slug);
+  const controlConfig = parseContextualControl(cat.controlConfig);
   return {
     slug: cat.slug,
     displayName: def?.displayName ?? cat.slug,
@@ -44,10 +64,11 @@ export function mapDisclosureCategoryDto(
     neverSuppress: def?.neverSuppress ?? false,
     status: cat.status,
     suppressionEvidence: cat.suppressionEvidence,
-    controlConfig: parseContextualControl(cat.controlConfig),
+    controlConfig,
     advItemRef: resolveAdvItemRef(cat.advItemRef, cat.slug),
     advPage: cat.advPage,
     description: def?.description ?? "",
+    checkConfigured: controlConfig != null,
   };
 }
 
@@ -72,5 +93,46 @@ export function mapSuppressionLogDto(entry: {
     evidenceSnapshot: entry.evidenceSnapshot,
     createdAt: entry.createdAt.toISOString(),
     meetingId: entry.meetingId,
+    isLegacySuppression: true,
+  };
+}
+
+export function mapFirmProfileVersionDto(
+  version: FirmProfileVersion,
+): FirmProfileVersionDto {
+  const snapshot = version.snapshot as {
+    categories?: Array<{ controlConfig?: unknown }>;
+  };
+  const categories = snapshot.categories ?? [];
+  return {
+    id: version.id,
+    versionType: version.versionType,
+    versionNumber: version.versionNumber,
+    changeRationale: version.changeRationale,
+    supersededAt: version.supersededAt?.toISOString() ?? null,
+    approvedAt: version.approvedAt.toISOString(),
+    approvedByUserId: version.approvedByUserId,
+    snapshotSummary: {
+      categoryCount: categories.length,
+      configuredCheckCount: categories.filter((c) => c.controlConfig != null)
+        .length,
+    },
+  };
+}
+
+export function mapScheduleDto(
+  schedule: ReviewPlaybookSchedule | null,
+  sampling: ReviewPlaybookScheduleDto["sampling"],
+): ReviewPlaybookScheduleDto {
+  return {
+    id: schedule?.id ?? null,
+    cadence: schedule?.cadence ?? "DAILY",
+    timezone: schedule?.timezone ?? "America/New_York",
+    reviewerUserIds: schedule?.reviewerUserIds ?? [],
+    notes: schedule?.notes ?? null,
+    preferScheduledReview: schedule?.preferScheduledReview ?? true,
+    schedulerBackendAvailable: false,
+    sampling,
+    updatedAt: schedule?.updatedAt?.toISOString() ?? null,
   };
 }

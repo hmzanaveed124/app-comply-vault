@@ -32,6 +32,7 @@ export function AdvisorsTable({ advisors, rangeLabel }: AdvisorsTableProps): Rea
   return (
     <DashboardCard
       title="Advisors"
+      description="Certifications and open findings on meetings each advisor certified."
       emphasized
       link={{ href: "/settings/workspace", label: "Manage team" }}
       bodyClassName="px-0 pb-0 pt-0"
@@ -90,7 +91,14 @@ export function AdvisorsTable({ advisors, rangeLabel }: AdvisorsTableProps): Rea
                       {a.lastActivity ? dateFmt.format(new Date(a.lastActivity)) : "—"}
                     </td>
                     <td className={TD}>
-                      <svg width="72" height="22" viewBox="0 0 72 22" className="block">
+                      <svg
+                        width="72"
+                        height="22"
+                        viewBox="0 0 72 22"
+                        className="block"
+                        role="img"
+                        aria-label={`Certification activity over ${rangeLabel}`}
+                      >
                         {spark.line ? (
                           <path
                             d={spark.line}
@@ -107,7 +115,8 @@ export function AdvisorsTable({ advisors, rangeLabel }: AdvisorsTableProps): Rea
                     <td className={TD}>
                       <Link
                         href={`/interaction-log?advisor=${encodeURIComponent(a.name)}`}
-                        className="text-[12px] font-semibold text-brand opacity-0 transition group-hover:opacity-100"
+                        aria-label={`Open interactions for ${a.name}`}
+                        className="rounded-[4px] text-[12px] font-semibold text-selected-text opacity-0 transition group-hover:opacity-100 focus-visible:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                       >
                         Open
                       </Link>
