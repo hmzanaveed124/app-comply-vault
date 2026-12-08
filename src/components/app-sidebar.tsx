@@ -15,7 +15,6 @@ import {
 } from "~/components/ui/tooltip";
 import { LogOut, Menu, PanelLeftClose, PanelLeftOpen } from "lucide-react";
 import { ROLE_CONFIG, type WorkspaceRoleKey } from "~/lib/role-config";
-import { isRelease1DemoEnabled } from "~/lib/feature-flags";
 import { cn } from "~/lib/utils";
 import { WorkspaceDropdown } from "~/components/layout/workspace-dropdown";
 import { useSidebar } from "~/components/layout/sidebar-context";
@@ -257,7 +256,7 @@ function AppSidebarPanel({
       buildNav({
         role: userRole,
         draftCount: reviewQueueCount,
-        demoEnabled: isRelease1DemoEnabled(),
+        demoEnabled: false,
       }),
     [userRole, reviewQueueCount],
   );
@@ -367,7 +366,6 @@ function AppSidebarPanel({
           className={cn("flex-1 overflow-y-auto pb-3", collapsed ? "px-2" : "px-3")}
         >
           <NavGroup sections={nav.primary} {...itemProps} />
-          <NavGroup label="Release 1 demo" sections={nav.demo} {...itemProps} />
         </nav>
 
         <div className={cn("shrink-0 pb-2", collapsed ? "px-2" : "px-3")}>
