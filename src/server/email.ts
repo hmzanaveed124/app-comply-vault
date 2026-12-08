@@ -385,7 +385,7 @@ export async function sendWeeklyActivityDigest({
   };
 }): Promise<{ success: boolean; id?: string; error?: string }> {
   const baseUrl = process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000";
-  const onboardingUrl = `${baseUrl}/onboarding`;
+  const dashboardUrl = `${baseUrl}/dashboard`;
 
   const emailContent = {
     from: process.env.EMAIL_FROM || "noreply@ria-compliance.com",
@@ -402,7 +402,7 @@ export async function sendWeeklyActivityDigest({
           <li>Draft ready for review: <strong>${stats.draftReady}</strong></li>
           <li>Open flags (all meetings): <strong>${stats.openFlags}</strong></li>
         </ul>
-        <p><a href="${onboardingUrl}">Open dashboard</a></p>
+        <p><a href="${dashboardUrl}">Open dashboard</a></p>
         <p style="color: #999; font-size: 12px; margin-top: 30px;">ComplyVault — compliance documentation for RIAs</p>
       </div>
     `,
@@ -411,7 +411,7 @@ New meetings: ${stats.newMeetings}
 Finalized: ${stats.finalized}
 Draft ready: ${stats.draftReady}
 Open flags: ${stats.openFlags}
-Dashboard: ${onboardingUrl}
+Dashboard: ${dashboardUrl}
 `,
   };
 

@@ -35,12 +35,14 @@ function CommandDialog({
   children,
   className,
   showCloseButton = true,
+  width,
   ...props
 }: React.ComponentProps<typeof Dialog> & {
   title?: string
   description?: string
   className?: string
   showCloseButton?: boolean
+  width?: React.ComponentProps<typeof DialogContent>["width"]
 }) {
   return (
     <Dialog {...props}>
@@ -50,6 +52,7 @@ function CommandDialog({
           className
         )}
         showCloseButton={showCloseButton}
+        width={width}
       >
       <DialogHeader className="sr-only">
         <DialogTitle>{title}</DialogTitle>

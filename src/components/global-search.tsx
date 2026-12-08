@@ -1,6 +1,6 @@
 "use client";
 
-import { Fragment, useState, useEffect, useCallback, useRef } from "react";
+import { useState, useEffect, useCallback, useRef } from "react";
 import { useRouter } from "next/navigation";
 import { TextShimmer } from "~/components/ui/text-shimmer";
 import { Sparkles } from "lucide-react";
@@ -13,6 +13,7 @@ import {
   CommandList,
 } from "~/components/ui/command";
 import { Badge } from "~/components/ui/badge";
+import { Button } from "~/components/ui/button";
 import { cn } from "~/lib/utils";
 import { isRelease1DemoEnabled } from "~/lib/feature-flags";
 import {
@@ -52,7 +53,7 @@ const EXAMPLE_QUERIES_RIACT = [
 ] as const;
 
 const EXAMPLE_CHIP_CLASS =
-  "inline-flex max-w-full rounded-full border border-border bg-muted/50 px-3 py-1.5 text-left text-xs font-medium text-foreground shadow-sm transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
+  "w-full rounded-lg border border-border bg-background px-4 py-3 text-left text-sm font-medium text-foreground shadow-sm transition-colors hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
 
 const ASK_PREFIX = /^ask:\s*/i;
 
@@ -245,7 +246,7 @@ export function GlobalSearch({ className }: GlobalSearchProps): React.JSX.Elemen
   );
 
   const handleAskFromQuery = useCallback(() => {
-    const { ask, cleanedQuery } = shouldUseAskMode(query, false);
+    const { ask, cleanedQuery } = shouldUseAskMode(query, true);
     if (!ask) return;
     void performAsk(cleanedQuery);
   }, [query, performAsk]);
@@ -341,7 +342,7 @@ export function GlobalSearch({ className }: GlobalSearchProps): React.JSX.Elemen
         type="button"
         onClick={() => setOpen(true)}
         className={cn(
-          "flex h-9 w-full items-center gap-2 rounded-md border border-input bg-background px-3 text-sm text-muted-foreground shadow-sm transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring",
+          "flex h-9 w-full items-center gap-2 rounded-md border border-input bg-background px-3 text-sm text-muted-foreground shadow-sm transition-colors hover:bg-surface-hover hover:text-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring",
           className
         )}
       >
@@ -353,15 +354,36 @@ export function GlobalSearch({ className }: GlobalSearchProps): React.JSX.Elemen
       </button>
 
       {/* Search Dialog */}
-      <CommandDialog open={open} onOpenChange={setOpen} className="sm:max-w-5xl">
+      <CommandDialog
+        open={open}
+        onOpenChange={setOpen}
+        title="Ask ComplyVault"
+        description="Ask a question or search your meetings and emails."
+        width="min(960px, calc(100vw - 32px))"
+      >
         <div onKeyDownCapture={handleKeyDown}>
           <CommandInput
-            placeholder="Ask anything across meetings and email... (end with ? to ask)"
+            placeholder="Ask about your meetings and emails…"
+            aria-label="Ask about your meetings and emails"
+            autoFocus
+            className="pr-10"
             value={query}
             onValueChange={setQuery}
           />
         </div>
-        <CommandList>
+        <div className="flex items-center justify-between gap-3 border-b px-4 py-3">
+          <p className="text-sm text-muted-foreground">
+            Type to search, or select Ask for an answer with sources.
+          </p>
+          <Button
+            size="sm"
+            onClick={handleAskFromQuery}
+            disabled={query.trim().replace(ASK_PREFIX, "").trim().length < 3 || askState?.kind === "loading"}
+          >
+            Ask
+          </Button>
+        </div>
+        <CommandList className="min-h-[min(400px,45dvh)] max-h-[min(600px,60dvh)]">
           {askActive && askState && (
             <AnswerCard
               question={askedQuestion}
@@ -378,19 +400,17 @@ export function GlobalSearch({ className }: GlobalSearchProps): React.JSX.Elemen
           )}
           {!isLoading && !askActive && query.length < 2 && (
             <CommandEmpty>
-              <div className="flex flex-wrap items-center justify-center gap-x-2 gap-y-2 px-4 py-6 text-sm text-muted-foreground">
-                <span className="shrink-0">Try</span>
-                {exampleQueries.map((example, index) => (
-                  <Fragment key={example}>
-                    {index > 0 ? <span className="shrink-0">or</span> : null}
-                    <button
-                      type="button"
-                      className={EXAMPLE_CHIP_CLASS}
-                      onClick={() => handleExampleClick(example)}
-                    >
-                      {example}
-                    </button>
-                  </Fragment>
+              <div className="mx-auto flex max-w-3xl flex-col gap-3 px-4 py-4 text-left sm:px-8">
+                <p className="mb-1 text-sm text-muted-foreground">Try asking</p>
+                {exampleQueries.map((example) => (
+                  <button
+                    key={example}
+                    type="button"
+                    className={EXAMPLE_CHIP_CLASS}
+                    onClick={() => handleExampleClick(example)}
+                  >
+                    {example}
+                  </button>
                 ))}
               </div>
             </CommandEmpty>
