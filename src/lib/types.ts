@@ -123,6 +123,11 @@ export type PriorityInboxFindingDto = {
   status: "OPEN" | "IN_REMEDIATION" | "PENDING_VERIFICATION" | "CLOSED" | "CLOSED_ACCEPTED_RISK";
   tab: PriorityInboxTab;
   href: string;
+  /** Source meeting id when the finding came from a meeting (authorised via the inbox query). */
+  meetingId: string | null;
+  /** Deep link to the source record (meeting or email thread). */
+  sourceHref: string | null;
+  escalatedAt: string | null;
 };
 
 export type PriorityInboxCounts = Record<PriorityInboxTab, number>;

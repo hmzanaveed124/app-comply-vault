@@ -11,6 +11,7 @@ import { createHash } from "node:crypto";
 import { config } from "dotenv";
 import bcrypt from "bcryptjs";
 import { neon } from "@neondatabase/serverless";
+import postgres from "postgres";
 import {
   RIACT_ADVISORS,
   RIACT_CLIENT_FIRMS,
@@ -47,7 +48,39 @@ config({ path: ".env.local", override: true });
 
 process.env.NODE_TLS_REJECT_UNAUTHORIZED ??= "0";
 
-type Sql = ReturnType<typeof neon>;
+/** Tagged-template SQL client — Neon HTTP for neon.tech, TCP postgres.js for local. */
+type Sql = ReturnType<typeof neon> | ReturnType<typeof postgres>;
+
+function usesNeonHttp(url: string): boolean {
+  return url.includes("neon.tech");
+}
+
+/** Strip Prisma-only query params (e.g. schema=public) that are not Postgres GUCs. */
+function toTcpConnectionUrl(databaseUrl: string): string {
+  const parsed = new URL(databaseUrl);
+  parsed.searchParams.delete("schema");
+  return parsed.toString();
+}
+
+function createSql(databaseUrl: string): {
+  sql: Sql;
+  close: () => Promise<void>;
+} {
+  if (usesNeonHttp(databaseUrl)) {
+    return {
+      sql: neon(databaseUrl),
+      close: async (): Promise<void> => undefined,
+    };
+  }
+  // Local / non-Neon Postgres: Neon serverless HTTP cannot reach TCP localhost.
+  const sql = postgres(toTcpConnectionUrl(databaseUrl), { max: 1 });
+  return {
+    sql,
+    close: async (): Promise<void> => {
+      await sql.end({ timeout: 5 });
+    },
+  };
+}
 
 function parseArgs(argv: string[]): { confirm: boolean; embed: boolean } {
   return {
@@ -960,99 +993,103 @@ async function main(): Promise<void> {
     process.exit(1);
   }
 
-  const sql = neon(process.env.DATABASE_URL);
+  const { sql, close } = createSql(process.env.DATABASE_URL);
   const now = refDate();
 
   console.log("Seeding RIACT partner-demo tenant…");
 
-  await upsertDemoUser(sql, now);
+  try {
+    await upsertDemoUser(sql, now);
 
-  await upsertWorkspace(sql, {
-    id: RIACT_PARENT_PRACTICE.workspaceId,
-    name: RIACT_PARENT_PRACTICE.name,
-    now,
-  });
-  await upsertFirmProfile(sql, {
-    id: RIACT_PARENT_PRACTICE.firmProfileId,
-    workspaceId: RIACT_PARENT_PRACTICE.workspaceId,
-    crdNumber: RIACT_PARENT_PRACTICE.crdNumber,
-    ccoName: RIACT_PARENT_PRACTICE.ccoName,
-    aumUsd: 0,
-    now,
-  });
-  await linkOwnerCco(sql, RIACT_PARENT_PRACTICE.workspaceId);
-
-  for (const firm of RIACT_CLIENT_FIRMS) {
-    await upsertWorkspace(sql, { id: firm.workspaceId, name: firm.name, now });
-    await upsertFirmProfile(sql, {
-      id: firm.firmProfileId,
-      workspaceId: firm.workspaceId,
-      crdNumber: firm.crdNumber,
-      ccoName: firm.ccoName,
-      aumUsd: firm.aumUsd,
+    await upsertWorkspace(sql, {
+      id: RIACT_PARENT_PRACTICE.workspaceId,
+      name: RIACT_PARENT_PRACTICE.name,
       now,
     });
-    await linkOwnerCco(sql, firm.workspaceId);
-    if (!firm.primary) {
-      await seedThinFirm(sql, firm, now);
+    await upsertFirmProfile(sql, {
+      id: RIACT_PARENT_PRACTICE.firmProfileId,
+      workspaceId: RIACT_PARENT_PRACTICE.workspaceId,
+      crdNumber: RIACT_PARENT_PRACTICE.crdNumber,
+      ccoName: RIACT_PARENT_PRACTICE.ccoName,
+      aumUsd: 0,
+      now,
+    });
+    await linkOwnerCco(sql, RIACT_PARENT_PRACTICE.workspaceId);
+
+    for (const firm of RIACT_CLIENT_FIRMS) {
+      await upsertWorkspace(sql, { id: firm.workspaceId, name: firm.name, now });
+      await upsertFirmProfile(sql, {
+        id: firm.firmProfileId,
+        workspaceId: firm.workspaceId,
+        crdNumber: firm.crdNumber,
+        ccoName: firm.ccoName,
+        aumUsd: firm.aumUsd,
+        now,
+      });
+      await linkOwnerCco(sql, firm.workspaceId);
+      if (!firm.primary) {
+        await seedThinFirm(sql, firm, now);
+      }
     }
-  }
 
-  const primaryWs = riactPrimaryWorkspaceId();
-  await clearCactusArtifacts(sql, primaryWs);
-  await seedAdvisors(sql, primaryWs, now);
-  await seedCactusClients(sql, primaryWs, now);
-  await seedMailboxConnection(sql, primaryWs, now);
-  await seedEmails(sql, primaryWs, now);
-  await seedMeetings(sql, primaryWs, now);
-  await seedSecDocument(sql, primaryWs, now);
-  await seedCoverageManifest(sql, primaryWs, now);
-  await seedSmsSourceRegistration(sql, primaryWs, now);
-  await seedSupervisionOutcomes(sql, primaryWs, now);
-  await seedOpenRemediation(sql, primaryWs, now);
-  await seedAuditBootstrap(sql, primaryWs, now);
+    const primaryWs = riactPrimaryWorkspaceId();
+    await clearCactusArtifacts(sql, primaryWs);
+    await seedAdvisors(sql, primaryWs, now);
+    await seedCactusClients(sql, primaryWs, now);
+    await seedMailboxConnection(sql, primaryWs, now);
+    await seedEmails(sql, primaryWs, now);
+    await seedMeetings(sql, primaryWs, now);
+    await seedSecDocument(sql, primaryWs, now);
+    await seedCoverageManifest(sql, primaryWs, now);
+    await seedSmsSourceRegistration(sql, primaryWs, now);
+    await seedSupervisionOutcomes(sql, primaryWs, now);
+    await seedOpenRemediation(sql, primaryWs, now);
+    await seedAuditBootstrap(sql, primaryWs, now);
 
-  const counts = await countSeedArtifacts(sql, primaryWs);
+    const counts = await countSeedArtifacts(sql, primaryWs);
 
-  console.log("\nRIACT seed complete.");
-  console.log({
-    referenceDate: RIACT_REFERENCE_DATE_ISO,
-    primaryWorkspace: primaryWs,
-    ...counts,
-    emailMessages: RIACT_EMAIL_MESSAGES.length,
-    threads: new Set(RIACT_EMAIL_MESSAGES.map((m) => m.threadId)).size,
-  });
+    console.log("\nRIACT seed complete.");
+    console.log({
+      referenceDate: RIACT_REFERENCE_DATE_ISO,
+      primaryWorkspace: primaryWs,
+      ...counts,
+      emailMessages: RIACT_EMAIL_MESSAGES.length,
+      threads: new Set(RIACT_EMAIL_MESSAGES.map((m) => m.threadId)).size,
+    });
 
-  console.log("\n── Demo access ──");
-  console.log(`  URL:   /demo/riact`);
-  console.log(`  Email: ${RIACT_DEMO_USER.email}`);
-  console.log(`  Pass:  ${RIACT_DEMO_USER.password}`);
-  console.log(`  Role:  Owner/CCO on Sonoran + all client firms`);
-  console.log(`  Active workspace after login: Cactus Wren Advisory`);
+    console.log("\n── Demo access ──");
+    console.log(`  URL:   /demo/riact`);
+    console.log(`  Email: ${RIACT_DEMO_USER.email}`);
+    console.log(`  Pass:  ${RIACT_DEMO_USER.password}`);
+    console.log(`  Role:  Owner/CCO on Sonoran + all client firms`);
+    console.log(`  Active workspace after login: Cactus Wren Advisory`);
 
-  console.log("\n── Demo moment A (Candidate Pack) ──");
-  console.log(`  Paste: ${RIACT_SEC_DOCUMENT_REQUEST.requestItemText}`);
+    console.log("\n── Demo moment A (Candidate Pack) ──");
+    console.log(`  Paste: ${RIACT_SEC_DOCUMENT_REQUEST.requestItemText}`);
 
-  console.log("\n── Demo moment B (fail-closed SMS) ──");
-  console.log(`  Question: ${RIACT_SMS_REFUSAL_QUESTION}`);
+    console.log("\n── Demo moment B (fail-closed SMS) ──");
+    console.log(`  Question: ${RIACT_SMS_REFUSAL_QUESTION}`);
 
-  console.log("\n── Demo moment C (grounded citations) ──");
-  console.log(`  Question: ${RIACT_CITATION_QUESTION}`);
+    console.log("\n── Demo moment C (grounded citations) ──");
+    console.log(`  Question: ${RIACT_CITATION_QUESTION}`);
 
-  if (embed) {
-    const { spawnSync } = await import("node:child_process");
-    const r = spawnSync(
-      "npx",
-      ["tsx", "scripts/demo-embed-backfill.ts", primaryWs],
-      { stdio: "inherit", env: process.env },
-    );
-    if (r.status !== 0) {
-      console.error("Embed backfill failed — run manually:");
-      console.error(`  npx tsx scripts/demo-embed-backfill.ts ${primaryWs}`);
-      process.exit(1);
+    if (embed) {
+      const { spawnSync } = await import("node:child_process");
+      const r = spawnSync(
+        "npx",
+        ["tsx", "scripts/demo-embed-backfill.ts", primaryWs],
+        { stdio: "inherit", env: process.env },
+      );
+      if (r.status !== 0) {
+        console.error("Embed backfill failed — run manually:");
+        console.error(`  npx tsx scripts/demo-embed-backfill.ts ${primaryWs}`);
+        process.exit(1);
+      }
+    } else {
+      console.log(`\nNext: npx tsx scripts/demo-embed-backfill.ts ${primaryWs}`);
     }
-  } else {
-    console.log(`\nNext: npx tsx scripts/demo-embed-backfill.ts ${primaryWs}`);
+  } finally {
+    await close();
   }
 }
 

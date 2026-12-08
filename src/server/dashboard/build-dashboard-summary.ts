@@ -69,7 +69,7 @@ function mapFlagTypeToCategory(type: FlagType): keyof typeof dashboardColors.fla
   }
 }
 
-function resolveUiStatus(
+export function resolveUiStatus(
   status: MeetingStatus,
   openFlagCount: number,
 ): MeetingUiStatus {
@@ -83,7 +83,7 @@ function resolveUiStatus(
   return "draft";
 }
 
-function resolveStatusLabel(status: MeetingStatus, ui: MeetingUiStatus): string {
+export function resolveStatusLabel(status: MeetingStatus, ui: MeetingUiStatus): string {
   if (ui === "finalized") return "Finalized";
   if (ui === "flagged") return "Flagged";
   if (ui === "review") {

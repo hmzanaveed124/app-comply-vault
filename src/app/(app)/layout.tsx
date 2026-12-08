@@ -90,6 +90,7 @@ export default async function AppLayout({
   return (
     <div className="min-h-screen bg-surface-page">
       <AppShell
+        assistantScope={`${session.user.id}:${session.user.workspaceId ?? ""}`}
         sidebar={
           <AppSidebar
             userEmail={session.user.email}

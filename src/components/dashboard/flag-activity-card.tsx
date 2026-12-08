@@ -33,14 +33,18 @@ export function FlagActivityCard({
 
   const deltaText =
     openedDelta === 0
-      ? "no change"
-      : `${openedDelta > 0 ? "+" : ""}${openedDelta} latest`;
+      ? "net 0 in latest interval"
+      : `net ${openedDelta > 0 ? "+" : ""}${openedDelta} in latest interval`;
 
   return (
-    <DashboardCard title="Flag Activity" link={{ href: "/review", label: "View all" }}>
+    <DashboardCard
+      title="Findings opened and resolved"
+      description="Raised vs. resolved per interval in this period. Net = opened minus resolved."
+      link={{ href: "/review-session", label: "Daily review" }}
+    >
       <Metric
         value={openFlags}
-        unit="open"
+        unit="open now"
         delta={{ text: deltaText, tone: openedDelta > 0 ? "bad" : "good" }}
       />
       <svg

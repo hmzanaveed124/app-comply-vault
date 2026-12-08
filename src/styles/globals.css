@@ -35,6 +35,11 @@
   --color-sidebar-text-bright: var(--cv-sidebar-text-bright);
   --color-sidebar-hairline: var(--cv-sidebar-hairline);
   --color-sidebar-open-border: var(--cv-sidebar-open-border);
+  --color-sidebar-edge: var(--cv-sidebar-edge);
+  --color-selected: var(--cv-selected);
+  --color-selected-text: var(--cv-selected-text);
+  --color-briefing: var(--cv-briefing);
+  --radius-card: var(--cv-radius-card);
   --color-status-online: var(--cv-status-online);
   --color-status-away: var(--cv-status-away);
   --color-status-offline: var(--cv-status-offline);
@@ -119,68 +124,18 @@
   animation: workspace-dropdown-slide 0.2s ease;
 }
 
-/* Command palette modal — Siri-style rotating conic border */
-@property --glow-angle {
-  syntax: "<angle>";
-  initial-value: 0deg;
-  inherits: false;
-}
-
-@keyframes siri-rotate {
-  from {
-    --glow-angle: 0deg;
-  }
-
-  to {
-    --glow-angle: 360deg;
-  }
-}
-
+/* Command palette modal — calm bordered surface */
 .search-modal-glow {
   position: relative;
-  z-index: 0;
-  isolation: isolate;
   width: 100%;
-  border-radius: calc(var(--radius) + 2px);
-  padding: 2px;
-  background: conic-gradient(
-    from var(--glow-angle),
-    #ff6b6b,
-    #feca57,
-    #48dbfb,
-    #ff9ff3,
-    #54a0ff,
-    #5f27cd,
-    #ff6b6b
-  );
-  animation: siri-rotate 4s linear infinite;
-}
-
-.search-modal-glow::before {
-  content: "";
-  position: absolute;
-  inset: -6px;
-  border-radius: calc(var(--radius) + 8px);
-  z-index: -1;
-  pointer-events: none;
-  background: conic-gradient(
-    from var(--glow-angle),
-    #ff6b6b,
-    #feca57,
-    #48dbfb,
-    #ff9ff3,
-    #54a0ff,
-    #5f27cd,
-    #ff6b6b
-  );
-  animation: siri-rotate 4s linear infinite;
-  filter: blur(16px);
-  opacity: 0.35;
+  border-radius: var(--radius-card);
+  border: 1px solid var(--border);
+  background: var(--popover);
+  box-shadow: 0 12px 32px rgba(24, 35, 33, 0.12);
 }
 
 .search-modal-inner {
   position: relative;
-  z-index: 1;
   display: flex;
   min-height: 0;
   width: 100%;
@@ -188,8 +143,17 @@
   align-items: stretch;
   gap: 0;
   overflow: hidden;
-  border-radius: var(--radius);
+  border-radius: var(--radius-card);
   background: var(--popover);
+}
+
+/* Shared hover/selection/panel transition (120–180ms band). */
+@layer components {
+  .cv-transition {
+    transition-property: color, background-color, border-color, box-shadow, opacity;
+    transition-duration: var(--cv-motion, 150ms);
+    transition-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -197,9 +161,8 @@
     animation: none !important;
   }
 
-  .search-modal-glow,
-  .search-modal-glow::before {
-    animation: none !important;
+  .cv-transition {
+    transition: none !important;
   }
 
   .cv-motion-fade-in,

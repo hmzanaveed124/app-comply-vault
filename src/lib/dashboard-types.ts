@@ -1,3 +1,5 @@
+import type { PriorityInboxFindingDto } from "~/lib/types";
+
 export type WeeklyFlagData = {
   week: string;
   count: number;
@@ -95,6 +97,77 @@ export const DASHBOARD_RANGES: readonly DashboardRange[] = ["30d", "90d", "12m"]
 export function isDashboardRange(value: unknown): value is DashboardRange {
   return value === "30d" || value === "90d" || value === "12m";
 }
+
+export const DASHBOARD_RANGE_META: Record<DashboardRange, { days: number; label: string }> = {
+  "30d": { days: 30, label: "Last 30 days" },
+  "90d": { days: 90, label: "Last 90 days" },
+  "12m": { days: 365, label: "Last 12 months" },
+};
+
+export type HomeQueueItem = PriorityInboxFindingDto;
+
+export type HomeDraftItem = {
+  id: string;
+  clientName: string;
+  meetingType: string;
+  date: string;
+  statusLabel: string;
+  draftReadyAt: string | null;
+};
+
+export type HomeRecentRow = {
+  id: string;
+  clientName: string;
+  meetingType: string;
+  date: string;
+  status: MeetingUiStatus;
+  statusLabel: string;
+  rawStatus: string;
+  openFlags: number;
+  /** False while the meeting is uploading/processing — flag counts are not meaningful yet. */
+  processed: boolean;
+  supersededById: string | null;
+  supersedesId: string | null;
+};
+
+export type HomeEvidence = {
+  meetingsInPeriod: number;
+  finalised: number;
+  awaitingSignOff: number;
+  inDraftOrReview: number;
+  notYetProcessed: number;
+  finalisedWithOpenFinding: number;
+};
+
+/**
+ * Home briefing data. Each section is `null` when its retrieval failed, so the
+ * UI can say "unavailable" instead of rendering a misleading zero.
+ */
+export type HomeSummary = {
+  range: DashboardRange;
+  rangeLabel: string;
+  periodStart: string;
+  generatedAt: string;
+  workspaceId: string;
+  /** Viewer holds a compliance membership (OWNER_CCO/MEMBER) in this firm. */
+  canSupervise: boolean;
+  totalMeetings: number | null;
+  /** Interactions with a recorded supervisory outcome, by interaction date within the period. */
+  interactionsProcessed: number | null;
+  /** All open escalated findings in this firm, regardless of period (existing inbox ordering). */
+  queue: {
+    items: HomeQueueItem[];
+    total: number;
+    overdue: number;
+    withDueDate: number;
+  } | null;
+  openRemediation: number | null;
+  drafts: { items: HomeDraftItem[]; total: number } | null;
+  processing: { inProgress: number; failed: number } | null;
+  lastProcessedAt: string | null;
+  evidence: HomeEvidence | null;
+  recent: HomeRecentRow[] | null;
+};
 
 export type AuditReadiness = {
   ready: number;

@@ -7,14 +7,25 @@ import {
 import { buildCategorySeedRows } from "~/server/firm-profile/seed-categories";
 
 describe("disclosure category ADV fallback refs", () => {
-  it("defines Part 2A Item refs for all 12 categories", () => {
+  it("defines validated basis refs for all 12 categories", () => {
     expect(DISCLOSURE_CATEGORY_CATALOG).toHaveLength(12);
     for (const def of DISCLOSURE_CATEGORY_CATALOG) {
-      expect(def.advItemRef).toMatch(/^Part 2A · Item \d+$/);
+      expect(def.advItemRef.length).toBeGreaterThan(8);
+      expect(def.basisKind).toMatch(/^(adv_item|advisers_act|firm_policy)$/);
     }
   });
 
-  it("maps standard fallback refs per PRD table", () => {
+  it("does not map fiduciary-duty or suitability to Item 13 (account review)", () => {
+    const bySlug = Object.fromEntries(
+      DISCLOSURE_CATEGORY_CATALOG.map((def) => [def.slug, def]),
+    );
+    expect(bySlug["fiduciary-duty"]?.advItemRef).not.toMatch(/Item 13/);
+    expect(bySlug["suitability"]?.advItemRef).not.toMatch(/Item 13$/);
+    expect(bySlug["fiduciary-duty"]?.basisKind).toBe("advisers_act");
+    expect(bySlug["suitability"]?.basisKind).toBe("firm_policy");
+  });
+
+  it("maps standard ADV Item refs where validated", () => {
     const bySlug = Object.fromEntries(DISCLOSURE_CATEGORY_CATALOG.map((def) => [def.slug, def]));
     expect(bySlug["fees-compensation"]?.advItemRef).toBe("Part 2A · Item 5");
     expect(bySlug["conflicts-of-interest"]?.advItemRef).toBe("Part 2A · Item 10");

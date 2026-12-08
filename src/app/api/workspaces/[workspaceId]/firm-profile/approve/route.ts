@@ -1,13 +1,21 @@
 import { auth } from "~/server/auth";
 import { db } from "~/server/db";
+import { z } from "zod";
 import {
   canWriteCockpit,
   getWorkspaceMembership,
 } from "~/server/firm-profile/workspace-access";
-import { ApproveProfileError, approveFirmProfile } from "~/server/firm-profile/approve-firm-profile";
+import {
+  ApproveProfileError,
+  approveFirmProfile,
+} from "~/server/firm-profile/approve-firm-profile";
+
+const bodySchema = z.object({
+  changeRationale: z.string().trim().min(10).max(4000),
+});
 
 export async function POST(
-  _request: Request,
+  request: Request,
   { params }: { params: Promise<{ workspaceId: string }> },
 ): Promise<Response> {
   const session = await auth();
@@ -24,11 +32,27 @@ export async function POST(
     return Response.json({ error: "Forbidden" }, { status: 403 });
   }
 
+  const raw = await request.json().catch(() => ({}));
+  const parsed = bodySchema.safeParse(raw);
+  if (!parsed.success) {
+    return Response.json(
+      {
+        error:
+          parsed.error.issues[0]?.message ??
+          "Change rationale is required before approval.",
+      },
+      { status: 422 },
+    );
+  }
+
   const profile = await db.firmProfile.findFirst({
     where: { workspaceId, deletedAt: null, status: "ACTIVE" },
   });
   if (!profile) {
-    return Response.json({ error: "Active firm profile required" }, { status: 404 });
+    return Response.json(
+      { error: "Active firm profile required" },
+      { status: 404 },
+    );
   }
 
   try {
@@ -36,6 +60,7 @@ export async function POST(
       workspaceId,
       firmProfileId: profile.id,
       userId: session.user.id,
+      changeRationale: parsed.data.changeRationale,
     });
     return Response.json({ success: true, data: result });
   } catch (err) {

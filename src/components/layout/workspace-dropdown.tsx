@@ -66,15 +66,17 @@ export function WorkspaceDropdown({
       : `${activeWorkspace.clientCount} RIA clients`;
 
   return (
-    <div ref={dropdownRef} className="relative mx-3 mt-3 mb-1">
+    <div ref={dropdownRef} className="relative mx-3 mb-2">
       <button
         type="button"
         className={cn(
-          "flex w-full cursor-pointer items-center gap-2 rounded-lg border px-[10px] py-[9px] text-left font-sans transition-all duration-150",
+          "cv-transition flex w-full cursor-pointer items-center gap-2.5 rounded-[10px] border bg-surface-card px-2.5 py-2 text-left font-sans focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
           isOpen
-            ? "border-sidebar-open-border bg-sidebar-border"
-            : "border-sidebar-active-border bg-sidebar-surface",
+            ? "border-sidebar-open-border"
+            : "border-sidebar-border hover:border-sidebar-active-border",
         )}
+        title={activeWorkspace.name}
+        aria-label={`Firm: ${activeWorkspace.name}. Switch firm`}
         aria-expanded={isOpen}
         aria-haspopup="listbox"
         aria-controls={isOpen ? listboxId : undefined}
@@ -82,17 +84,16 @@ export function WorkspaceDropdown({
       >
         <div
           className={cn(
-            "flex h-[26px] w-[26px] shrink-0 items-center justify-center rounded-[6px] text-[10px] font-bold leading-none text-sidebar-muted",
-            isOpen ? "bg-black/25" : "bg-sidebar-border",
+            "flex h-7 w-7 shrink-0 items-center justify-center rounded-[7px] bg-selected text-[11px] font-bold leading-none text-selected-text",
           )}
         >
           {triggerInitials}
         </div>
         <div className="min-w-0 flex-1">
-          <div className="truncate text-[12px] font-semibold leading-tight text-sidebar-text-light">
+          <div className="truncate text-[13px] font-semibold leading-tight text-sidebar-text-light">
             {activeWorkspace.name}
           </div>
-          <div className="mt-0.5 text-[10px] font-normal leading-tight text-sidebar-muted">{clientLine}</div>
+          <div className="mt-0.5 truncate text-[11.5px] font-normal leading-tight text-sidebar-muted">{clientLine}</div>
         </div>
         <ChevronDown
           className={cn(
@@ -106,12 +107,12 @@ export function WorkspaceDropdown({
       {isOpen ? (
         <div
           id={listboxId}
-          className="workspace-dropdown-panel absolute left-0 right-0 top-[calc(100%+6px)] z-50 overflow-hidden rounded-[10px] border border-sidebar-active-border bg-sidebar-surface shadow-[0_12px_36px_rgba(0,0,0,0.4)]"
+          className="workspace-dropdown-panel absolute left-0 right-0 top-[calc(100%+6px)] z-50 max-h-[min(70vh,520px)] overflow-y-auto rounded-[12px] border border-surface-border bg-surface-card shadow-[0_12px_32px_rgba(24,35,33,0.12)]"
           role="presentation"
         >
           <div className="px-2.5 pb-1.5 pt-2.5">
             <div
-              className="px-1 pb-1.5 text-[9px] font-semibold uppercase tracking-[0.08em] text-sidebar-muted"
+              className="px-1 pb-1.5 text-[11px] font-semibold uppercase tracking-[0.06em] text-text-secondary"
               id={`${listboxId}-ws-label`}
             >
               Workspaces
@@ -126,10 +127,10 @@ export function WorkspaceDropdown({
                     role="option"
                     aria-selected={isCurrent}
                     className={cn(
-                      "flex w-full cursor-pointer items-center gap-2 rounded-[6px] border-0 px-2 py-[7px] text-left font-sans transition-[background] duration-100",
+                      "cv-transition flex w-full cursor-pointer items-center gap-2 rounded-[8px] border-0 px-2 py-[7px] text-left font-sans focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
                       isCurrent
-                        ? "bg-[rgba(17,122,75,0.2)]"
-                        : "bg-transparent hover:bg-[rgba(255,255,255,0.05)]",
+                        ? "bg-selected"
+                        : "bg-transparent hover:bg-surface-hover",
                     )}
                     onClick={() => {
                       onSelectWorkspace(ws);
@@ -139,7 +140,7 @@ export function WorkspaceDropdown({
                     <div
                       className={cn(
                         "flex h-6 w-6 shrink-0 items-center justify-center rounded-[5px] text-[9px] font-bold leading-none",
-                        isCurrent ? "bg-brand text-white" : "bg-sidebar-border text-sidebar-muted",
+                        isCurrent ? "bg-brand text-white" : "bg-surface-muted text-text-secondary",
                       )}
                     >
                       {ws.initials.slice(0, 2).toUpperCase()}
@@ -147,20 +148,20 @@ export function WorkspaceDropdown({
                     <div className="min-w-0 flex-1">
                       <div
                         className={cn(
-                          "text-[11.5px] leading-tight",
-                          isCurrent ? "font-semibold text-sidebar-text-bright" : "font-normal text-sidebar-text",
+                          "break-words text-[13px] leading-tight",
+                          isCurrent ? "font-semibold text-text-primary" : "font-normal text-text-primary",
                         )}
                       >
                         {ws.name}
                       </div>
-                      <div className="text-[9.5px] font-normal leading-tight text-sidebar-muted">
+                      <div className="text-[11.5px] font-normal leading-tight text-text-secondary">
                         {ws.clientCount === 1
                           ? `1 client · ${ws.role}`
                           : `${ws.clientCount} clients · ${ws.role}`}
                       </div>
                     </div>
                     {isCurrent ? (
-                      <Check className="h-[14px] w-[14px] shrink-0 text-sidebar-open-border" strokeWidth={2.5} aria-hidden />
+                      <Check className="h-[14px] w-[14px] shrink-0 text-brand" strokeWidth={2.5} aria-hidden />
                     ) : (
                       <span className="w-[14px] shrink-0" aria-hidden />
                     )}
@@ -170,23 +171,23 @@ export function WorkspaceDropdown({
             </div>
           </div>
 
-          <div className="mx-2.5 my-0.5 h-px shrink-0 bg-sidebar-active-border" aria-hidden />
+          <div className="mx-2.5 my-0.5 h-px shrink-0 bg-surface-border" aria-hidden />
 
           <div className="px-2.5 pb-2 pt-1">
             <div className="flex items-center justify-between px-1 pb-1.5">
               <div className="flex items-center gap-1.5">
-                <Users className="h-[15px] w-[15px] text-sidebar-muted [&>path]:stroke-[2]" aria-hidden />
-                <span className="text-[9px] font-semibold uppercase tracking-[0.08em] text-sidebar-muted">
+                <Users className="h-[15px] w-[15px] text-text-secondary [&>path]:stroke-[2]" aria-hidden />
+                <span className="text-[11px] font-semibold uppercase tracking-[0.06em] text-text-secondary">
                   Team
                 </span>
               </div>
-              <span className="text-[9px] font-normal text-sidebar-muted">
+              <span className="text-[11px] font-normal text-text-secondary">
                 {teamLoading ? "…" : `${onlineCount} online`}
               </span>
             </div>
             <ul className="flex flex-col gap-0.5" role="list">
               {teamLoading ? (
-                <li className="cursor-default px-2 py-2 text-[10px] text-sidebar-muted">Loading team…</li>
+                <li className="cursor-default px-2 py-2 text-[12px] text-text-secondary">Loading team…</li>
               ) : (
                 teamMembers.map((member) => (
                   <li
@@ -199,12 +200,12 @@ export function WorkspaceDropdown({
                       <StatusDot status={member.status} />
                     </div>
                     <div className="min-w-0 flex-1">
-                      <div className="text-[11.5px] font-medium leading-tight text-sidebar-text-light">
+                      <div className="truncate text-[12.5px] font-medium leading-tight text-text-primary">
                         {member.name}
                       </div>
-                      <div className="text-[9.5px] font-normal text-sidebar-muted">{member.role}</div>
+                      <div className="text-[11px] font-normal text-text-secondary">{member.role}</div>
                     </div>
-                    <span className="ml-auto text-right text-[9px] font-normal capitalize text-sidebar-muted">
+                    <span className="ml-auto text-right text-[11px] font-normal capitalize text-text-secondary">
                       {member.status}
                     </span>
                   </li>
@@ -213,13 +214,13 @@ export function WorkspaceDropdown({
             </ul>
           </div>
 
-          <div className="mx-2.5 my-0.5 h-px shrink-0 bg-sidebar-active-border" aria-hidden />
+          <div className="mx-2.5 my-0.5 h-px shrink-0 bg-surface-border" aria-hidden />
 
           <div className="px-2.5 py-1 pb-2">
             {canInviteTeam ? (
               <button
                 type="button"
-                className="flex w-full cursor-pointer items-center gap-1.5 rounded-[6px] border-0 bg-transparent px-2 py-[7px] text-left font-sans text-[11px] font-medium text-sidebar-text transition-[background] duration-100 hover:bg-[rgba(255,255,255,0.05)]"
+                className="flex w-full cursor-pointer items-center gap-1.5 rounded-[6px] border-0 bg-transparent px-2 py-[7px] text-left font-sans text-[12.5px] font-medium text-text-primary cv-transition hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                 onClick={() => {
                   onInvite();
                   setOpen(false);
@@ -231,7 +232,7 @@ export function WorkspaceDropdown({
             ) : null}
             <button
               type="button"
-              className="flex w-full cursor-pointer items-center gap-1.5 rounded-[6px] border-0 bg-transparent px-2 py-[7px] text-left font-sans text-[11px] font-medium text-sidebar-text transition-[background] duration-100 hover:bg-[rgba(255,255,255,0.05)]"
+              className="flex w-full cursor-pointer items-center gap-1.5 rounded-[6px] border-0 bg-transparent px-2 py-[7px] text-left font-sans text-[12.5px] font-medium text-text-primary cv-transition hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
               onClick={() => {
                 onSettings();
                 setOpen(false);

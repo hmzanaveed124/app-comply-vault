@@ -128,19 +128,47 @@ export default async function ReviewSessionPage({
         (t) => t.required && t.status !== "COMPLETED" && t.dueDate < cutoff,
       ),
   ).length;
+  const profiles = await db.firmProfile.findMany({
+    where: { workspaceId: { in: firmIds }, deletedAt: null },
+    select: {
+      workspaceId: true,
+      publishedVersionNumber: true,
+      approvedAt: true,
+    },
+  });
+  const playbookByFirm = new Map(
+    profiles.map((p) => [
+      p.workspaceId,
+      p.publishedVersionNumber > 0 && p.approvedAt
+        ? `v${p.publishedVersionNumber}`
+        : "No published playbook",
+    ]),
+  );
+  const potentialConcerns = observations.filter(
+    (f) => f.status === "OPEN",
+  );
+  const followUp = observations.filter((f) =>
+    ["IN_REMEDIATION", "PENDING_VERIFICATION"].includes(f.status),
+  );
+
   return (
     <div className="mx-auto max-w-6xl space-y-6 p-6">
       <header>
         <h1 className="text-2xl font-semibold">Daily review</h1>
         <p className="mt-2 text-sm text-text-secondary">
-          Review one batch across your authorised firms. Processing continues as
-          sources arrive; this page groups review work without treating AI
-          observations as confirmed violations.
+          Scheduled / batch supervisory review across authorised firms. AI
+          observations are triage signals — not confirmed findings. Configure
+          firm instructions in the{" "}
+          <Link className="text-brand underline" href="/review-playbook">
+            Review Playbook
+          </Link>
+          .
         </p>
         <p className="mt-2 text-xs">
           Activity window: {from.toISOString()} to {cutoff.toISOString()}.
-          Unresolved work includes all earlier dates. Statuses reflect the
-          current record.
+          Unresolved work includes all earlier dates. Received, processed,
+          selected, and human-reviewed counts are distinct — categories may
+          overlap and are not summed into a single total.
         </p>
         <Link
           className="text-sm text-brand underline"
@@ -149,24 +177,26 @@ export default async function ReviewSessionPage({
           Keep this activity cutoff
         </Link>
       </header>
-      <div className="grid gap-3 sm:grid-cols-4">
+      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
         {[
-          ["Processed in 24h", total],
+          ["Processed (24h)", total, "Meetings + email threads with processedAt in window"],
           [
-            "Open observations / findings",
+            "Open observations",
             observations.length >= 200 ? "200+" : observations.length,
+            "Source-backed items awaiting assessment (not a findings total)",
           ],
-          ["Awaiting verification", verification],
-          ["Overdue follow-up", overdue],
-        ].map(([label, count]) => (
+          ["Awaiting verification", verification, "Human follow-up pending verification"],
+          ["Overdue follow-up", overdue, "Assigned remediation past due"],
+        ].map(([label, count, hint]) => (
           <div className="rounded-lg border bg-card p-4" key={label}>
             <p className="text-sm text-text-secondary">{label}</p>
             <p className="text-2xl font-semibold">{count}</p>
+            <p className="mt-1 text-[11px] text-text-muted">{hint}</p>
           </div>
         ))}
       </div>
       <section className="rounded-lg border bg-card p-4">
-        <h2 className="font-semibold">Processing and coverage</h2>
+        <h2 className="font-semibold">Processing gaps</h2>
         <p className="mt-2 text-sm">
           {blocked} firms blocked pending a media policy · {pendingMeetings}{" "}
           meetings in draft/processing · {failedJobs} failed/paused email ingest
@@ -175,7 +205,8 @@ export default async function ReviewSessionPage({
         {total === 0 ? (
           <p className="mt-2 text-sm text-semantic-warning">
             No processed interactions in this activity window. An empty queue
-            does not establish that sources were captured or reviewed.
+            does not establish that sources were captured or reviewed — and must
+            not be treated as a successful zero-findings result.
           </p>
         ) : null}
         <ul className="mt-3 space-y-3 text-sm">
@@ -186,6 +217,8 @@ export default async function ReviewSessionPage({
                 ? `media policy ${f.mediaPosture.toLowerCase()}`
                 : "ingestion blocked: media decision required"}
               {f.legalHold ? " · legal hold active" : ""}
+              {" · "}
+              playbook {playbookByFirm.get(f.id) ?? "No published playbook"}
               <p className="text-xs text-text-secondary">
                 {f.integrationCredentials.length
                   ? f.integrationCredentials
@@ -210,20 +243,17 @@ export default async function ReviewSessionPage({
         </p>
       </section>
       <section>
-        <h2 className="mb-3 text-lg font-semibold">
-          Outstanding review and remediation
-        </h2>
+        <h2 className="mb-3 text-lg font-semibold">Potential concerns</h2>
         <p className="mb-3 text-sm text-text-secondary">
-          Includes baseline and legacy observations that have not entered the
-          Priority Inbox. Group by firm and client during review; certification
-          and remediation are separate steps.
+          Source-backed observations awaiting reviewer assessment. Missing
+          evidence is not the same as confirmed misconduct.
         </p>
-        {observations.length ? (
+        {potentialConcerns.length ? (
           <div className="overflow-x-auto rounded-lg border">
             <table className="w-full text-left text-sm">
               <thead>
                 <tr>
-                  {["Firm / client", "Concern", "Status", "Next action"].map(
+                  {["Firm / client", "Observation", "Playbook", "Next action"].map(
                     (h) => (
                       <th className="p-3" key={h}>
                         {h}
@@ -233,7 +263,7 @@ export default async function ReviewSessionPage({
                 </tr>
               </thead>
               <tbody>
-                {observations.map((f) => (
+                {potentialConcerns.map((f) => (
                   <tr key={f.id} className="border-t">
                     <td className="p-3">
                       {f.workspace.name}
@@ -247,9 +277,81 @@ export default async function ReviewSessionPage({
                       <br />
                       <span className="text-xs">
                         {f.createdAt.toISOString().slice(0, 10)}
+                        {f.playbookVersionId
+                          ? ` · playbook ${f.playbookVersionId.slice(0, 8)}…`
+                          : ""}
                       </span>
                     </td>
+                    <td className="p-3 text-xs">
+                      {playbookByFirm.get(f.workspaceId) ?? "—"}
+                    </td>
+                    <td className="p-3">
+                      <FirmRecordLink
+                        workspaceId={f.workspaceId}
+                        href={
+                          f.meetingId
+                            ? `/meetings/${f.meetingId}`
+                            : f.communication?.threadId
+                              ? `/communications/threads/${f.communication.threadId}`
+                              : "/communications"
+                        }
+                      >
+                        Review evidence and applicability
+                      </FirmRecordLink>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        ) : (
+          <p className="rounded border p-4">
+            No open observations awaiting assessment. Check processing gaps
+            above — an empty list is not a zero-findings result.
+          </p>
+        )}
+      </section>
+      <section>
+        <h2 className="mb-3 text-lg font-semibold">Follow-up</h2>
+        <p className="mb-3 text-sm text-text-secondary">
+          Information requests, remediation, and overdue assigned work. A task
+          marked done is not proof the underlying issue was resolved — preserve
+          verification requirements.
+        </p>
+        {followUp.length ? (
+          <div className="overflow-x-auto rounded-lg border">
+            <table className="w-full text-left text-sm">
+              <thead>
+                <tr>
+                  {["Firm / client", "Status", "Tasks", "Action"].map((h) => (
+                    <th className="p-3" key={h}>
+                      {h}
+                    </th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody>
+                {followUp.map((f) => (
+                  <tr key={f.id} className="border-t">
+                    <td className="p-3">
+                      {f.workspace.name}
+                      <br />
+                      {f.meeting?.clientName ?? "Email interaction"}
+                    </td>
                     <td className="p-3">{f.status.replaceAll("_", " ")}</td>
+                    <td className="p-3">
+                      {f.resolutionRecord?.tasks
+                        .filter((t) => t.required && t.status !== "COMPLETED")
+                        .map((t) => (
+                          <p key={t.id} className="text-xs">
+                            {t.title} · owner{" "}
+                            {t.ownerId === session.user.id ? "You" : t.ownerId} ·
+                            due {t.dueDate.toISOString().slice(0, 10)}
+                          </p>
+                        )) ?? (
+                        <span className="text-xs text-text-muted">—</span>
+                      )}
+                    </td>
                     <td className="p-3">
                       <FirmRecordLink
                         workspaceId={f.workspaceId}
@@ -263,19 +365,8 @@ export default async function ReviewSessionPage({
                       >
                         {f.status === "PENDING_VERIFICATION"
                           ? "Verify completion"
-                          : f.status === "IN_REMEDIATION"
-                            ? "Manage follow-up"
-                            : "Review evidence and applicability"}
+                          : "Manage follow-up"}
                       </FirmRecordLink>
-                      {f.resolutionRecord?.tasks
-                        .filter((t) => t.required && t.status !== "COMPLETED")
-                        .map((t) => (
-                          <p key={t.id} className="text-xs">
-                            {t.title} · owner{" "}
-                            {t.ownerId === session.user.id ? "You" : t.ownerId}{" "}
-                            · due {t.dueDate.toISOString().slice(0, 10)}
-                          </p>
-                        ))}
                     </td>
                   </tr>
                 ))}
@@ -283,26 +374,23 @@ export default async function ReviewSessionPage({
             </table>
           </div>
         ) : (
-          <p className="rounded border p-4">
-            No outstanding observations in accessible firms. Check processing
-            coverage above.
+          <p className="rounded border p-4 text-sm">
+            No open remediation or verification items in this batch.
           </p>
         )}
         {observations.length >= 200 ? (
           <p className="mt-2 text-sm">
-            Showing the oldest 200 items. Use firm review pages for the
-            remaining backlog.
+            Showing the oldest 200 open items overall. Use firm review pages for
+            the remaining backlog.
           </p>
         ) : null}
       </section>
       <section>
-        <h2 className="mb-2 text-lg font-semibold">
-          Routine samples processed in this batch
-        </h2>
+        <h2 className="mb-2 text-lg font-semibold">Routine samples</h2>
         <p className="text-sm text-text-secondary">
-          Sample selection follows the existing firm sampling configuration. A
-          sample needs a human review; its presence here does not certify
-          completion.
+          Interactions selected under the firm&apos;s sampling approach. A
+          sample needs human review; presence here is not the same as
+          human-reviewed, and does not certify completion.
         </p>
         <ul className="mt-2 space-y-1">
           {samples.map((m) => (

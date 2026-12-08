@@ -38,4 +38,15 @@ describe("contextual controls", () => {
     expect(
       controlMatchesRecommendation(config, "annuity", new Date("2026-10-31")),
     ).toBe(false));
+  it("accepts optional reviewer question and missing-evidence handling", () => {
+    const parsed = contextualControlSchema.safeParse({
+      ...config,
+      reviewerQuestion:
+        "Does the available evidence support the firm's required treatment?",
+      missingEvidenceHandling:
+        "Request information and keep uncertainty visible",
+      reviewOwner: "Outsourced CCO",
+    });
+    expect(parsed.success).toBe(true);
+  });
 });

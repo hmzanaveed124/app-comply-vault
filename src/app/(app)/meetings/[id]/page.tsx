@@ -25,6 +25,7 @@ import {
   flagIsCmTriaged,
 } from "~/lib/meeting-workflow";
 import { MeetingHeaderCard } from "~/components/meetings/meeting-header-card";
+import { AskAboutRecordButton } from "~/components/assistant/ask-entry";
 import { MeetingWorkflowProgress } from "~/components/meetings/meeting-workflow-progress";
 import { ReviewActionBar } from "~/components/meetings/review-action-bar";
 import { CcoRevertPanel } from "~/components/meetings/cco-revert-panel";
@@ -373,6 +374,15 @@ export default async function MeetingDetailPage({
           status={meeting.status}
           supersededById={meeting.supersededById}
           supersedesId={meeting.supersedesId}
+          actions={
+            <AskAboutRecordButton
+              context={{
+                kind: "meeting",
+                meetingId: meeting.id,
+                label: `${meeting.clientName} · ${meeting.meetingType} · ${meeting.meetingDate.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })}`,
+              }}
+            />
+          }
         />
 
         {meeting.supersedeReason &&

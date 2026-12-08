@@ -112,7 +112,7 @@ export default async function ClientOverviewPage({
     <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6 lg:px-8">
       <header className="mb-6 space-y-2">
         <p className="text-sm text-muted-foreground">
-          <Link href="/dashboard" className="hover:underline">
+          <Link href="/clients" className="hover:underline">
             Clients
           </Link>
           <span className="mx-1.5">/</span>

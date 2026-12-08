@@ -10,43 +10,47 @@ import {
   DialogHeader,
   DialogTitle,
 } from "~/components/ui/dialog";
+import { Label } from "~/components/ui/label";
+import { Textarea } from "~/components/ui/textarea";
 import type { DisclosureCategoryDto } from "~/lib/firm-profile-types";
 
 type ApproveProfileModalProps = {
   open: boolean;
   categories: DisclosureCategoryDto[];
+  nextVersionNumber: number;
   onClose: () => void;
-  onConfirm: () => Promise<void>;
+  onConfirm: (changeRationale: string) => Promise<void>;
 };
 
 export function ApproveProfileModal({
   open,
   categories,
+  nextVersionNumber,
   onClose,
   onConfirm,
 }: ApproveProfileModalProps): React.JSX.Element {
   const [confirmed, setConfirmed] = useState(false);
+  const [rationale, setRationale] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
 
-  const suppressing = categories.filter((c) => c.controlConfig);
-  const active = categories.filter(
-    (c) => c.status === "ACTIVE" && !c.neverSuppress,
-  );
-  const locked = categories.filter(
-    (c) => c.status === "NEVER_SUPPRESS" || c.neverSuppress,
-  );
+  const configured = categories.filter((c) => c.checkConfigured);
 
   const handleConfirm = async (): Promise<void> => {
-    if (!confirmed) return;
+    if (!confirmed || rationale.trim().length < 10) return;
     setSaving(true);
     setError(null);
     try {
-      await onConfirm();
+      await onConfirm(rationale.trim());
       setConfirmed(false);
+      setRationale("");
       onClose();
-    } catch {
-      setError("Approval failed. Changes not committed.");
+    } catch (e) {
+      setError(
+        e instanceof Error
+          ? e.message
+          : "Approval failed. Changes not committed.",
+      );
     } finally {
       setSaving(false);
     }
@@ -56,34 +60,66 @@ export function ApproveProfileModal({
     <Dialog open={open} onOpenChange={(v) => !v && onClose()}>
       <DialogContent className="max-h-[85vh] overflow-y-auto">
         <DialogHeader>
-          <DialogTitle>Approve disclosure profile</DialogTitle>
+          <DialogTitle>
+            Approve playbook version v{nextVersionNumber}
+          </DialogTitle>
           <DialogDescription>
-            {suppressing.length} contextual controls configured ·{" "}
-            {categories.length - suppressing.length} baseline categories
+            Review the change scope, then publish approved review instructions.
+            This does not establish that any client disclosure is adequate.
           </DialogDescription>
         </DialogHeader>
-        {suppressing.length > 0 ? (
-          <ul className="space-y-2 text-sm">
-            {suppressing.map((c) => (
-              <li
-                key={c.slug}
-                className="rounded border border-surface-border p-2"
-              >
-                <div className="font-medium">{c.displayName}</div>
-                <div className="text-xs text-text-muted">
-                  {c.controlConfig?.applicability} · Policy:{" "}
-                  {c.controlConfig?.policyBasis} · Effective:{" "}
-                  {c.controlConfig?.effectiveDate}
-                </div>
-              </li>
-            ))}
-          </ul>
-        ) : (
-          <p className="text-sm text-text-muted">
-            No contextual controls configured. Baseline transcript observations
-            remain available for human review.
+
+        <div className="space-y-3 text-sm">
+          <p className="text-text-secondary">
+            {configured.length} structured check
+            {configured.length === 1 ? "" : "s"} · {categories.length} total
+            categories in scope
           </p>
-        )}
+          {configured.length > 0 ? (
+            <ul className="max-h-48 space-y-2 overflow-y-auto">
+              {configured.map((c) => (
+                <li
+                  key={c.slug}
+                  className="rounded border border-surface-border p-2"
+                >
+                  <div className="font-medium">{c.displayName}</div>
+                  <div className="text-xs text-text-muted">
+                    {c.controlConfig?.applicability}
+                    {c.controlConfig?.effectiveDate
+                      ? ` · Effective ${c.controlConfig.effectiveDate}`
+                      : ""}
+                  </div>
+                  {c.controlConfig?.reviewerQuestion ? (
+                    <div className="mt-1 text-xs text-text-secondary">
+                      Reviewer question: {c.controlConfig.reviewerQuestion}
+                    </div>
+                  ) : null}
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p className="text-text-muted">
+              No structured checks configured yet. You can still publish firm
+              context and schedule preferences; baseline observations remain
+              available for human review.
+            </p>
+          )}
+        </div>
+
+        <div className="space-y-1">
+          <Label htmlFor="change-rationale">Change rationale</Label>
+          <Textarea
+            id="change-rationale"
+            value={rationale}
+            onChange={(e) => setRationale(e.target.value)}
+            rows={3}
+            placeholder="What changed in instructions, applicability, sources, schedule, or routing?"
+          />
+          <p className="text-[11px] text-text-muted">
+            Required. Recorded with approver identity and timestamp.
+          </p>
+        </div>
+
         <label className="flex items-start gap-2 text-sm">
           <input
             type="checkbox"
@@ -92,9 +128,9 @@ export function ApproveProfileModal({
             className="mt-1"
           />
           <span>
-            I approve these contextual review instructions, their applicability
-            and evidence requirements under the firm&apos;s current policy. This
-            approval does not establish that any client disclosure is adequate.
+            I approve these review instructions for version v{nextVersionNumber}
+            . Stale edits will not silently overwrite newer changes. Prior
+            versions remain accessible for historical runs.
           </span>
         </label>
         {error ? <p className="text-sm text-semantic-danger">{error}</p> : null}
@@ -104,11 +140,11 @@ export function ApproveProfileModal({
           </Button>
           <Button
             type="button"
-            disabled={!confirmed || saving}
-            className="bg-brand-dark text-white"
+            disabled={!confirmed || rationale.trim().length < 10 || saving}
+            className="bg-brand text-white"
             onClick={() => void handleConfirm()}
           >
-            {saving ? "Approving…" : "Approve"}
+            {saving ? "Approving…" : `Publish v${nextVersionNumber}`}
           </Button>
         </DialogFooter>
       </DialogContent>

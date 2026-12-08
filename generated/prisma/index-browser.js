@@ -317,6 +317,7 @@ exports.Prisma.FlagScalarFieldEnum = {
   reviewDueAt: 'reviewDueAt',
   materiality: 'materiality',
   policyMappingCode: 'policyMappingCode',
+  playbookVersionId: 'playbookVersionId',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 };
@@ -484,6 +485,7 @@ exports.Prisma.IntegrationSyncLogScalarFieldEnum = {
   provider: 'provider',
   action: 'action',
   status: 'status',
+  externalId: 'externalId',
   attempts: 'attempts',
   errorMessage: 'errorMessage',
   createdAt: 'createdAt',
@@ -501,9 +503,34 @@ exports.Prisma.FirmProfileScalarFieldEnum = {
   advDocumentUrl: 'advDocumentUrl',
   advDocumentKey: 'advDocumentKey',
   riskFlags: 'riskFlags',
+  businessActivities: 'businessActivities',
+  registrationJurisdiction: 'registrationJurisdiction',
+  adviserRoles: 'adviserRoles',
+  compensationArrangements: 'compensationArrangements',
+  clientTypes: 'clientTypes',
+  interactionTypes: 'interactionTypes',
+  contextStatus: 'contextStatus',
+  contextVerifiedAt: 'contextVerifiedAt',
+  contextVerifiedByUserId: 'contextVerifiedByUserId',
+  contextNotes: 'contextNotes',
   setupCompletedAt: 'setupCompletedAt',
   approvedAt: 'approvedAt',
   approvedByUserId: 'approvedByUserId',
+  publishedVersionNumber: 'publishedVersionNumber',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt',
+  deletedAt: 'deletedAt'
+};
+
+exports.Prisma.ReviewPlaybookScheduleScalarFieldEnum = {
+  id: 'id',
+  firmProfileId: 'firmProfileId',
+  workspaceId: 'workspaceId',
+  cadence: 'cadence',
+  timezone: 'timezone',
+  reviewerUserIds: 'reviewerUserIds',
+  notes: 'notes',
+  preferScheduledReview: 'preferScheduledReview',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt',
   deletedAt: 'deletedAt'
@@ -515,6 +542,7 @@ exports.Prisma.DisclosureCategoryScalarFieldEnum = {
   slug: 'slug',
   status: 'status',
   suppressionEvidence: 'suppressionEvidence',
+  controlConfig: 'controlConfig',
   advItemRef: 'advItemRef',
   advPage: 'advPage',
   description: 'description',
@@ -541,6 +569,9 @@ exports.Prisma.FirmProfileVersionScalarFieldEnum = {
   firmProfileId: 'firmProfileId',
   workspaceId: 'workspaceId',
   versionType: 'versionType',
+  versionNumber: 'versionNumber',
+  changeRationale: 'changeRationale',
+  supersededAt: 'supersededAt',
   approvedByUserId: 'approvedByUserId',
   approvedAt: 'approvedAt',
   snapshot: 'snapshot'
@@ -805,6 +836,7 @@ exports.Prisma.StackAssessmentLeadScalarFieldEnum = {
   firmName: 'firmName',
   role: 'role',
   detailedReviewRequested: 'detailedReviewRequested',
+  evidenceReviewRequestedAt: 'evidenceReviewRequestedAt',
   emailSentAt: 'emailSentAt',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
@@ -1057,7 +1089,10 @@ exports.AuditAction = exports.$Enums.AuditAction = {
   CANDIDATE_PACK_APPROVED: 'CANDIDATE_PACK_APPROVED',
   SUPERVISORY_OUTCOME_ASSIGNED: 'SUPERVISORY_OUTCOME_ASSIGNED',
   SUPERVISORY_SAMPLE_SELECTED: 'SUPERVISORY_SAMPLE_SELECTED',
-  FINDING_VIEWED: 'FINDING_VIEWED'
+  FINDING_VIEWED: 'FINDING_VIEWED',
+  PLAYBOOK_CONTEXT_UPDATED: 'PLAYBOOK_CONTEXT_UPDATED',
+  PLAYBOOK_SCHEDULE_UPDATED: 'PLAYBOOK_SCHEDULE_UPDATED',
+  PLAYBOOK_VERSION_APPROVED: 'PLAYBOOK_VERSION_APPROVED'
 };
 
 exports.IntegrationProvider = exports.$Enums.IntegrationProvider = {
@@ -1089,6 +1124,20 @@ exports.IntegrationStatus = exports.$Enums.IntegrationStatus = {
 exports.FirmProfileStatus = exports.$Enums.FirmProfileStatus = {
   DRAFT: 'DRAFT',
   ACTIVE: 'ACTIVE'
+};
+
+exports.FirmContextStatus = exports.$Enums.FirmContextStatus = {
+  UNKNOWN: 'UNKNOWN',
+  DRAFT: 'DRAFT',
+  VERIFIED: 'VERIFIED',
+  STALE: 'STALE',
+  UNAVAILABLE: 'UNAVAILABLE'
+};
+
+exports.ReviewPlaybookCadence = exports.$Enums.ReviewPlaybookCadence = {
+  DAILY: 'DAILY',
+  WEEKDAYS: 'WEEKDAYS',
+  WEEKLY: 'WEEKLY'
 };
 
 exports.DisclosureCategoryStatus = exports.$Enums.DisclosureCategoryStatus = {
@@ -1242,6 +1291,7 @@ exports.Prisma.ModelName = {
   IntegrationConfig: 'IntegrationConfig',
   IntegrationSyncLog: 'IntegrationSyncLog',
   FirmProfile: 'FirmProfile',
+  ReviewPlaybookSchedule: 'ReviewPlaybookSchedule',
   DisclosureCategory: 'DisclosureCategory',
   SuppressionLogEntry: 'SuppressionLogEntry',
   FirmProfileVersion: 'FirmProfileVersion',
