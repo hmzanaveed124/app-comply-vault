@@ -4,8 +4,6 @@
 
 import { db } from "~/server/db";
 import { generateAuditPack, generateExportFilename } from "~/server/export";
-import type { ExtractionData } from "~/server/extraction/types";
-import type { TranscriptSegment } from "~/server/transcription/types";
 import type { Meeting, User } from "~/server/export/types";
 import {
   resolveExportWatermark,
@@ -17,6 +15,11 @@ import {
   buildEmailCorrespondenceSection,
   emailCorrespondenceSectionToCsv,
 } from "~/server/export/email-correspondence-section";
+import {
+  ensureEvidenceMap,
+  normalizeExtractionForExport,
+  normalizeTranscriptForExport,
+} from "~/server/export/normalize-export-inputs";
 
 export type BuildAuditPackResult =
   | { success: true; buffer: Buffer; filename: string }
@@ -67,25 +70,16 @@ export async function buildAuditPackZipForMeeting(args: {
     return { success: false, error: "Meeting must be in an exportable status" };
   }
 
-  const extraction = meeting.extraction as ExtractionData | null;
+  const transcript = normalizeTranscriptForExport(meeting.transcript);
+  if (!transcript) {
+    return { success: false, error: "Meeting does not have a transcript" };
+  }
+
+  let extraction = normalizeExtractionForExport(meeting.extraction);
   if (!extraction) {
     return { success: false, error: "Meeting does not have extraction data" };
   }
-
-  if (!extraction.evidenceMap) extraction.evidenceMap = [];
-  if (!extraction.topics) extraction.topics = [];
-  if (!extraction.recommendations) extraction.recommendations = [];
-  if (!extraction.disclosures) extraction.disclosures = [];
-  if (!extraction.decisions) extraction.decisions = [];
-  if (!extraction.followUps) extraction.followUps = [];
-
-  const transcript = meeting.transcript as
-    | { segments: TranscriptSegment[] }
-    | null
-    | undefined;
-  if (!transcript?.segments) {
-    return { success: false, error: "Meeting does not have a transcript" };
-  }
+  extraction = ensureEvidenceMap(extraction, transcript);
 
   const workspace = await db.workspace.findUnique({ where: { id: workspaceId } });
   if (!workspace) {

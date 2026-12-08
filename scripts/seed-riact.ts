@@ -36,6 +36,7 @@ import {
   RIACT_THIN_CLIENTS,
   daysBeforeReference,
 } from "../src/server/demo/riact/fixtures";
+import { buildRiactMeetingDialogue } from "../src/server/demo/riact/meeting-transcripts";
 import {
   buildRfc822Mime,
   emailSearchable,
@@ -80,6 +81,16 @@ function createSql(databaseUrl: string): {
       await sql.end({ timeout: 5 });
     },
   };
+}
+
+/**
+ * Bind a JS value as jsonb. Never pass JSON.stringify(...) — postgres.js / Neon
+ * JSON-encode string params, which double-encodes and stores a jsonb string.
+ */
+function jsonbValue(sql: Sql, value: unknown): unknown {
+  const jsonFn = (sql as { json?: (v: unknown) => unknown }).json;
+  if (typeof jsonFn === "function") return jsonFn(value);
+  return value;
 }
 
 function parseArgs(argv: string[]): { confirm: boolean; embed: boolean } {
@@ -549,21 +560,56 @@ async function seedMeetings(sql: Sql, workspaceId: string, now: Date): Promise<v
     const finalizedAt = new Date(meetingDate.getTime() + 86_400_000);
     const advisor = RIACT_ADVISORS[index % RIACT_ADVISORS.length]!;
     const topicText = mtg.topics.join(" ");
-    const advisorLine = `Today we covered ${topicText} with ${mtg.clientName}. Advisory fee schedule and suitability were reviewed where applicable.`;
-    const clientLine = "That sounds good. Please send the follow-up in writing.";
-    const transcript = JSON.stringify({
-      segments: [
-        { startTime: 12, endTime: 48, speaker: "Advisor", text: advisorLine },
-        { startTime: 49, endTime: 78, speaker: "Client", text: clientLine },
-      ],
-      duration: 78,
-    });
-    const extraction = JSON.stringify({
+    const dialogue = buildRiactMeetingDialogue({
+      clientName: mtg.clientName,
+      meetingType: mtg.meetingType,
       topics: mtg.topics,
-      disclosures: [{ text: "Advisory fee schedule reviewed", startTime: 12 }],
-      followUps: [{ text: "Email follow-up summary", startTime: 49 }],
     });
-    const searchableText = `${mtg.clientName} ${mtg.meetingType} ${topicText} ${advisorLine}`
+    const { disclosure, followUp, recommendations } = dialogue;
+    const transcript = dialogue.transcript;
+    const extraction = {
+      topics: mtg.topics,
+      advisorName: advisor.name,
+      recommendations,
+      disclosures: [disclosure],
+      decisions: [] as unknown[],
+      followUps: [followUp],
+      evidenceMap: [
+        {
+          field: "disclosure" as const,
+          claim: disclosure.text,
+          startTime: disclosure.startTime,
+          endTime: disclosure.endTime,
+          snippet: disclosure.snippet,
+          confidence: disclosure.confidence,
+          edited: false,
+        },
+        {
+          field: "followUp" as const,
+          claim: followUp.text,
+          startTime: followUp.startTime,
+          endTime: followUp.endTime,
+          snippet: followUp.snippet,
+          confidence: followUp.confidence,
+          edited: false,
+        },
+        ...recommendations.map((rec) => ({
+          field: "recommendation" as const,
+          claim: rec.text,
+          startTime: rec.startTime,
+          endTime: rec.endTime,
+          snippet: rec.snippet,
+          confidence: rec.confidence,
+          edited: false,
+        })),
+      ],
+      extractedAt: finalizedAt.toISOString(),
+      provider: "seed",
+      processingTime: 0,
+    };
+    const searchableText = `${mtg.clientName} ${mtg.meetingType} ${topicText} ${transcript.segments
+      .map((s) => s.text)
+      .join(" ")}`
       .replace(/\s+/g, " ")
       .trim()
       .toLowerCase();
@@ -588,8 +634,8 @@ async function seedMeetings(sql: Sql, workspaceId: string, now: Date): Promise<v
         82800,
         'COMPLETE_REVIEW'::"FinalizeReason",
         ${searchableText},
-        ${transcript}::jsonb,
-        ${extraction}::jsonb,
+        ${jsonbValue(sql, transcript)},
+        ${jsonbValue(sql, extraction)},
         ${[RIACT_CACTUS_CLIENTS.find((c) => c.id === mtg.clientId)?.email ?? ""]},
         'EMAIL'::"MeetingClientMatchConfidence",
         ${advisor.id},

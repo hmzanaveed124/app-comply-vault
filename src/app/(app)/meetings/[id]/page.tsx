@@ -3,7 +3,6 @@ import { db } from "~/server/db";
 import { redirect } from "next/navigation";
 import { notFound } from "next/navigation";
 import type { TranscriptSegment } from "~/server/transcription";
-import type { ExtractionData } from "~/server/extraction/types";
 import { Card, CardContent, CardHeader, CardTitle } from "~/components/ui/card";
 import ExtractedFields from "./extracted-fields";
 import EditableFields from "./editable-fields";
@@ -14,10 +13,12 @@ import { MeetingStatusPoller } from "./meeting-status-poller";
 import RetryButton from "./retry-button";
 import { IntegrationSyncPanel } from "./integration-sync-panel";
 import { ZohoCrmContactField } from "./zoho-crm-contact-field";
+import { validateEvidenceCoverage } from "~/server/extraction/evidence";
 import {
-  asEvidenceMapItems,
-  validateEvidenceCoverage,
-} from "~/server/extraction/evidence";
+  ensureEvidenceMap,
+  normalizeExtractionForExport,
+  normalizeTranscriptForExport,
+} from "~/server/export/normalize-export-inputs";
 import TranscriptEditor from "./transcript-editor";
 import {
   isAdvisorActor,
@@ -86,8 +87,11 @@ export default async function MeetingDetailPage({
     notFound();
   }
 
-  // Parse extraction data if available
-  const extraction = meeting.extraction as ExtractionData | null | undefined;
+  const transcriptNormalized = normalizeTranscriptForExport(meeting.transcript);
+  let extraction = normalizeExtractionForExport(meeting.extraction);
+  if (extraction && transcriptNormalized) {
+    extraction = ensureEvidenceMap(extraction, transcriptNormalized);
+  }
 
   const [flags, syncLogs, configs, zohoCrmCredential, auditEventsRaw] =
     await Promise.all([
@@ -226,23 +230,13 @@ export default async function MeetingDetailPage({
     (flag) => flag.severity === "CRITICAL",
   );
   const openWarningFlags = openFlags.filter((flag) => flag.severity === "WARN");
-  const evidenceMap = asEvidenceMapItems(extraction?.evidenceMap);
+  const evidenceMap = extraction?.evidenceMap ?? [];
   const evidenceStats =
     extraction == null ? null : validateEvidenceCoverage(evidenceMap);
   const editedClaimsCount = evidenceMap.filter((item) => item.edited).length;
 
-  // Parse transcript if available
-  const transcript = meeting.transcript as
-    { segments: TranscriptSegment[] } | null | undefined;
-
-  // Ensure segments are properly serialized (plain objects only)
-  const transcriptSegments =
-    transcript?.segments?.map((seg) => ({
-      startTime: seg.startTime,
-      endTime: seg.endTime,
-      speaker: seg.speaker,
-      text: seg.text,
-    })) ?? [];
+  const transcript = transcriptNormalized;
+  const transcriptSegments: TranscriptSegment[] = transcript?.segments ?? [];
 
   // Log view event
   if (session.user.id) {
