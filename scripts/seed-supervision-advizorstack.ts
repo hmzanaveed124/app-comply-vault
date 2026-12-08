@@ -161,7 +161,7 @@ function buildSeedTranscript(args: {
   adviserName: string;
   outcome: "CLEARED" | "ROUTINE_SAMPLE" | "ESCALATED";
   reason: string;
-}): { transcript: string; extraction: string; searchableText: string } {
+}): { transcript: object; extraction: object; searchableText: string } {
   const topic = topicForType(args.meetingType);
   const advisorLine =
     args.outcome === "ESCALATED"
@@ -231,8 +231,9 @@ function buildSeedTranscript(args: {
     processingTime: 0,
   };
   return {
-    transcript: JSON.stringify({ segments, duration: 78 }),
-    extraction: JSON.stringify(extraction),
+    // Pass objects — JSON.stringify + ::jsonb double-encodes through Neon/postgres drivers.
+    transcript: { segments, duration: 78 },
+    extraction,
     searchableText: `${args.clientName} ${args.meetingType} ${topic} ${advisorLine} ${clientLine}`
       .replace(/\s+/g, " ")
       .trim()
@@ -340,8 +341,8 @@ async function seedFirmMeetings(
         ${spec.control},
         ${spec.adviserId},
         ${spec.adviserId ? meetingDate : null},
-        ${transcript}::jsonb,
-        ${extraction}::jsonb,
+        ${transcript},
+        ${extraction},
         ${now},
         ${now}
       )
